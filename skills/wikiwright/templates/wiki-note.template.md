@@ -51,4 +51,4 @@ Numbered; each with where it is (README, CHANGELOG, XML docs, package metadata),
 
 - ...
 
-Related: see also [../HANDOFF.md](../HANDOFF.md), [../log.md](../log.md).
+Related: see also [../HANDOFF.md](../HANDOFF.md), the log [../log/](../log/) (one file per event).

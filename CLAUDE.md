@@ -4,5 +4,5 @@
 
 # Claude notes
 
-- AGENTS.md, imported above, is the source of truth for working in this repository. Handoff and log: `ai-docs/HANDOFF.md`, `ai-docs/log.md`.
+- AGENTS.md, imported above, is the source of truth for working in this repository. Handoff and log: `ai-docs/HANDOFF.md`, `ai-docs/log/` (one file per event, `everlast.py log`).
 - Evergreen skills for this unit: evergreen-refresh, evergreen-learn, evergreen-test, evergreen-tune.
