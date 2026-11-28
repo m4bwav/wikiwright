@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261127-1 · 2026-11-27 · Wiki note links the per-event log folder (1.0.1)
+- because: everlast 0.8.0 replaced ai-docs/log.md with ai-docs/log/, one file per event, so open PRs stop conflicting on the log.
+- files: templates/wiki-note.template.md (Related line).
+- The note's Related line links ../log/ instead of ../log.md.
+
 ### C-20261119-1 · 2026-11-19 · First wiki page by browser automation, not by asking (`browser-first-page`)
 - because: user request (L-170).
 - files: SKILL.md Step 1, LEARNINGS.md L-170.
