@@ -8,6 +8,10 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261129-1 · 2026-11-29 · Python offline suite + `claude plugin validate directory` · Windows 11 · passed
+- Ran 97 tests, no failures, for 1.0.2 (directory edition build; the skill is unchanged). The generated directory/ passed `claude plugin validate`.
+- led to: C-20261129-1
+
 ### T-20261109-1 · 2026-11-09 · Python offline suite (tests/) · Windows 11 · passed
 - 97 passed, 26 subtests, for the 1.0.0 release (version bump only, no behaviour change since 0.9.4).
 - led to: C-20261109-1
