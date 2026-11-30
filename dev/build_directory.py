@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "directory"
 ALLOWED = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
-SKIP_NAMES = {"agents.md", "claude.md", "claude.local.md"}
+SKIP_NAMES = {"agents.md", "claude.md", "claude.local.md", "learnings-archive.md"}
 
 NOTE = """# wikiwright (directory edition)
 

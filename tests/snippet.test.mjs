@@ -164,10 +164,11 @@ console.log(greet('page'));
 	assert.ok(readFileSync(path.join(dir, 'old', 'snippets', 'tsc', 'versions-ts.mjs'), 'utf8'));
 });
 
-test('the OLDEST_NODE npx call is one command string with shell: true, which prints no DEP0190', () => {
+test('OLDEST_NODE runs an installed binary and never downloads one; shell commands print no DEP0190', () => {
+	// The directory policy refuses a set-up step that downloads and runs code without a checksum.
+	assert.doesNotMatch(template, /npx -y -p node@/);
+	assert.match(template, /const found = OLDEST_NODE_BIN;/);
 	// Item 8 of the eighth run: an args array beside shell: true prints DEP0190 on Node 24.
-	const call = template.slice(template.indexOf('const found = OLDEST_NODE_BIN'));
-	assert.match(call.split('\n')[0], /run\(`npx -y -p node@\$\{OLDEST_NODE\} node -p process\.execPath`, \[\], \{shell: true,/);
 	const stderrOf = form => spawnSync(process.execPath, ['--input-type=module', '-e', `
 const {run} = await import(${JSON.stringify(pathToFileURL(path.join(dir, 'helper.mjs')).href)});
 const result = await run(${form});

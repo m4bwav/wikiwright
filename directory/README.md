@@ -95,7 +95,7 @@ Package registries, anonymously. `wikiwright.py registry` reads package facts fr
 
 Other wiki hosts, only when you name one. For Gitea, Forgejo, GitLab or Azure DevOps the script calls that host's API at the address you give it, and sends the token in the environment variable `WIKIWRIGHT_TOKEN` when it is set. That variable is the only credential the script reads itself. It also reads `WIKIWRIGHT_OVERLAY` (the path of your private overlay) and `CLAUDE_CONFIG_DIR` (to find the installed plugin for `cachecheck`). It never reads your npm or NuGet tokens and never publishes a package.
 
-Research refresh. When the skill's research is due, the agent runs web searches and fetches public documentation with its own web tools, and may run `npx skills@1.7.0 find` for install counts on skills.sh. Those requests carry search terms about wikis and registries, not your code.
+Research refresh. When the skill's research is due, the agent runs web searches and fetches public documentation with its own web tools, and may read install counts on skills.sh. Those requests carry search terms about wikis and registries, not your code.
 
 What is kept: the wiki pages in the wiki repository, and in your repository's `ai-docs/notes/` the verification script, its output and a note on how to update the wiki at the next release. Scratch folders are yours to delete. Whatever your AI app does with the conversation is covered by that app's own privacy policy.
 

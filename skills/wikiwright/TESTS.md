@@ -31,7 +31,7 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ### T-20261003-1 · 2026-10-03 · unit tests + `claude plugin validate` + pinned launcher paths · Windows 11 native · 4/4
 - Unit tests: 94 Python tests pass, 21 Node tests pass (1 skipped). `claude plugin validate .` passes; the manifest has one warning (a root CLAUDE.md is not plugin context, expected).
-- Pinned paths run: `npx -y -p node@20.20.2 node -p process.version` printed v20.20.2, and `npx -y -p typescript@7.0.2 tsc --version` printed 7.0.2; `npx -y skills@1.7.0 find "skill lint"` listed results.
+- Oldest Node run: the template takes an installed Node through `OLDEST_NODE_BIN` and refuses one whose version does not match `OLDEST_NODE`; it downloads nothing.
 - Triggers, decoys and action cases not rerun: the description is unchanged, and the skill changed only in pinned versions in examples.
 - led to: C-20261003-2
 
