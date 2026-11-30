@@ -1,0 +1,137 @@
+{
+  "evergreen": "1.0",
+  "name": "wikiwright",
+  "kind": "skill",
+  "main": "SKILL.md",
+  "files": {
+    "research": "RESEARCH.md",
+    "changelog": "CHANGELOG.md",
+    "learnings": "LEARNINGS.md",
+    "tests": "TESTS.md"
+  },
+  "protocol": "MAINTENANCE.md",
+  "source": null,
+  "topic": "GitHub wiki mechanics (the .wiki.git repository, page and sidebar rules, no page API, first-page creation) and writing library documentation whose examples are verified against the published package (npm, NuGet), plus agent tools that generate repository docs",
+  "tier": "fast",
+  "interval_days": 17.5,
+  "last_checked": "2026-11-15",
+  "next_due": "2026-12-02",
+  "verify_at_use": false,
+  "volatile_claims": [],
+  "contradiction": null,
+  "events": [],
+  "streak": {
+    "quiet": 1,
+    "pinned_min": 0,
+    "pinned_max": 0,
+    "vau_quiet": 0
+  },
+  "history": [
+    {
+      "date": "2026-09-28",
+      "m": null,
+      "interval_after": 14,
+      "note": "created"
+    },
+    {
+      "date": "2026-09-28",
+      "m": 0.3,
+      "interval_after": 14,
+      "note": "R-20260928-2 hosts research and the enable-wiki answer; 0.2.0"
+    },
+    {
+      "date": "2026-09-28",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.3.0: third run, NuGet retrofits, outputs reads the NuGet forms; no new research (R-20260928-2 the same day)"
+    },
+    {
+      "date": "2026-09-29",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.4.0: fourth run (markdown-plain-link-replacer), diffout, OLDEST_NODE, requests by host name; no new research"
+    },
+    {
+      "date": "2026-09-29",
+      "m": 0.6,
+      "interval_after": 14,
+      "note": "0.5.0: R-20260929-1 other hosts measured without an account; suite tools; fifth run (stack-exchange-markdown-retriever)"
+    },
+    {
+      "date": "2026-09-29",
+      "m": 0.3,
+      "interval_after": 14,
+      "note": "0.6.0: R-20260929-2 the first real wiki on Forgejo (anchors corrected); sixth run (format-json-files, the first file-writing package), the file-tree kit, the grader sees a recorder, diffout counts Node lines"
+    },
+    {
+      "date": "2026-09-29",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.7.0: the evals speak NuGet; seventh run (IsImageUrlDotNet, the first NuGet wiki from Step 1 and the first .NET package that makes requests); the .NET request route, live checks anchors, registry, snippets, LEARNINGS consolidated; no new research"
+    },
+    {
+      "date": "2026-09-30",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.7.1: the npm template holds page snippets as text (snippets gates npm wikis); print tool versions in update mode; no new research"
+    },
+    {
+      "date": "2026-09-30",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.7.2: a page never repeats the title the host prints (L-139); five wikis fixed; no new research"
+    },
+    {
+      "date": "2026-09-30",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.8.0: eighth run (replace-string-at-position, the first npm wiki gated by snippets); scaffold, both golden formats, a TypeScript matrix and old versions in snippet(), tsc by path (TypeScript 7), the fsi gate run for real, registry downloads per version, a UTF-8 grader; no new research"
+    },
+    {
+      "date": "2026-10-01",
+      "m": null,
+      "interval_after": 14,
+      "note": "0.9.0: ninth and tenth runs (TrailerClipperLib, the first command-line tool set; CachingServiceWithAOPSupport, time-dependent output); references split by package kind, scaffold nuget and the NuGet template in sections, programs-and-media and time-and-state, the grader reads dotnet tool installs and fails system installs; no new research"
+    },
+    {
+      "date": "2026-10-11",
+      "m": 0.15,
+      "interval_after": 14.0,
+      "note": "refresh 2026-10-11: wikis under 500 stars not indexed (publishing.md); no wiki API still; MarkdownSnippets 28.5.0, CodeWiki 2.0; cost: searches 11 · fetches 8 · tool calls 27"
+    },
+    {
+      "date": "2026-10-26",
+      "m": 0.15,
+      "interval_after": 14.0,
+      "note": "2026-10-26: four tracks searched, four primary sources fetched; documented wiki mechanics unchanged; transcript lessons from graphics runs"
+    },
+    {
+      "date": "2026-11-15",
+      "m": 0.0,
+      "interval_after": 17.5,
+      "note": "quiet; wikis still no page API; cost: searches ~3 · fetches ~1 · tool calls ~6"
+    }
+  ],
+  "counts": {
+    "learnings": 37,
+    "changes": 40,
+    "research": 7,
+    "tests": 14
+  },
+  "consolidate_every": 25,
+  "tests": {
+    "last_run": "2026-10-11T14:13",
+    "harness": "claude plugin eval 2.1.281 --ablation none (trigger, decoy)",
+    "env": "dev-machine",
+    "cases": 5,
+    "passed": 5,
+    "failed": 0,
+    "failing": [],
+    "last_failure": {
+      "date": "2026-09-29",
+      "note": "T-20260929-4: two skill runs failed on grader faults (an Edit judged on its fragment; a trace event with a string message); fixed, tested and regraded, no skill change"
+    },
+    "research_after_days": null
+  },
+  "version": "1.0.2"
+}

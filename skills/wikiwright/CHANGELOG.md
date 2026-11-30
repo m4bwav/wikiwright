@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261129-1 · 2026-11-29 · Directory edition build (1.0.2)
+- because: the Claude plugin directory refuses code files, AGENTS.md and CLAUDE.md from non-Verified organizations, so the repository root could not be submitted.
+- files: ../../dev/build_directory.py (new), ../../directory/ (generated), version fields.
+- `python dev/build_directory.py` writes directory/: the skill's Markdown and JSON files, plugin.json with a description pointing at the GitHub repository for the CLI and the .mjs/.cs templates, the icon, LICENSE and the README with a note. It fails over 512 files or on a file over 250 KB. Submit directory/ to the Claude directory; the skill itself is unchanged.
+
 ### C-20261127-1 · 2026-11-27 · Wiki note links the per-event log folder (1.0.1)
 - because: everlast 0.8.0 replaced ai-docs/log.md with ai-docs/log/, one file per event, so open PRs stop conflicting on the log.
 - files: templates/wiki-note.template.md (Related line).
