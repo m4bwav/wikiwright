@@ -452,16 +452,16 @@ if (GOLDEN && OLD) {
 // ===== end: golden =====
 
 // ----- the oldest Node line in engines (L-106) -----
-// OLDEST_NODE=<version> reruns this whole script under that Node (downloaded by npx) and saves that run as
-// wiki-verify.node<version>.out.txt. Give the exact version (20.20.2, from `npm view node@20 version`) so npx runs a
-// pinned package; a bare major takes whatever is newest in that line. The Node binary is copied alone into its own folder, which goes first on PATH
+// OLDEST_NODE=<version> with OLDEST_NODE_BIN=<that Node's binary> reruns this whole script under that Node and saves
+// that run as wiki-verify.node<version>.out.txt. The script never downloads a Node: install that release yourself
+// (nodejs.org, checked against its SHASUMS256.txt, or your version manager) and point OLDEST_NODE_BIN at it. The
+// binary must report the version OLDEST_NODE names. It is copied alone into its own folder, which goes first on PATH
 // so the shells and bins the cases spawn use it too: the npm node package's bin folder also holds a text file
 // named `node`, and Git Bash skips that folder and runs the system Node without a word (L-118). Every shell case
 // prints the Node it ran (`node --version` inside the shell). On Windows `npx.cmd` runs the node.exe installed
 // beside it, whatever PATH says: run a page's `npx <bin>` case once more as `cli()` does, with process.execPath. Compare with `wikiwright.py diffout <this run's
 // output> wiki-verify.node<major>.out.txt`: every difference is a page claim to scope by version, and a block
 // true on one line only gets <!-- outputs: node>=N --> on the page. Save both outputs in the repository.
-// OLDEST_NODE_BIN=<a node binary> uses that binary instead of npx (a Linux run with Node from the registry and no npm).
 // The folder is named per platform: a Windows run and a WSL run in one scratch folder once shared it, and the Linux
 // `node` beside node.exe made Git Bash skip it and run the system Node in every shell case (L-118, a second way in).
 const {OLDEST_NODE, OLDEST_NODE_BIN, WIKI_VERIFY_CHILD} = process.env;
@@ -470,8 +470,15 @@ if (OLDEST_NODE && !WIKI_VERIFY_CHILD) {
 		throw new Error(`OLDEST_NODE=${OLDEST_NODE}: a Node version such as 20 or 20.19.0`);
 	}
 
-	// One command string with shell: true, on every system (npx is a .cmd shim on Windows): no DEP0190 warning.
-	const found = OLDEST_NODE_BIN || (await run(`npx -y -p node@${OLDEST_NODE} node -p process.execPath`, [], {shell: true, env: {NODE_OPTIONS: ''}})).stdout.trim().split('\n').at(-1);
+	if (!OLDEST_NODE_BIN) {
+		throw new Error(`OLDEST_NODE=${OLDEST_NODE} needs OLDEST_NODE_BIN=<path to an installed Node ${OLDEST_NODE} binary>`);
+	}
+
+	const found = OLDEST_NODE_BIN;
+	const reported = (await run(found, ['--version'])).stdout.trim().replace(/^v/, '');
+	if (reported !== OLDEST_NODE && !reported.startsWith(`${OLDEST_NODE}.`)) {
+		throw new Error(`OLDEST_NODE_BIN reports Node ${reported}, not ${OLDEST_NODE}`);
+	}
 	const alone = path.resolve(`node${OLDEST_NODE}-alone-${process.platform}`);
 	mkdirSync(alone, {recursive: true});
 	const oldNode = path.join(alone, path.basename(found));
