@@ -36,5 +36,5 @@ EXPECTED_OUTPUT (pasted from a real run)
 
 ## If something goes wrong
 
-- **`ERROR_TEXT`**: FIX.
+- `ERROR_TEXT` means FIX.
 - More in [Troubleshooting](Troubleshooting).
