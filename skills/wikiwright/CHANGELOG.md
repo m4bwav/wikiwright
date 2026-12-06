@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261206-3 · 2026-12-06 · Template Linux heading passes the checker (1.1.2)
+- because: in use on the artwright wiki, `wikiwright.py check` warned that the template's "Linux (Debian and Ubuntu)" heading looks like Title Case.
+- files: templates/pages/Install-Tool.template.md, version fields.
+- The heading is now "Linux", with the distributions named in the first line under it.
+
 ### C-20261206-2 · 2026-12-06 · Prose fixes in the Setup pages (1.1.1)
 - because: everwrite tells.py found two strong bold-label findings after 1.1.0 shipped.
 - files: references/prerequisites.md, templates/pages/Install-Tool.template.md, version fields.
