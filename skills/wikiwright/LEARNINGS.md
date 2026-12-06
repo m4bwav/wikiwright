@@ -369,4 +369,10 @@ L-001 to L-006 were seeded on 2026-09-28 from the two wikis written by hand befo
 - Evidence: artwright, brandwright, pixelwright, chartwright, threewright, polywright, everscout, historywright, ludowright, fetchwright, editwright, madnesswright wikis, fixed 2026-11-11 (brandwright and ludowright older pages too).
 - Status: active; helpful 1; harmful 0; last_confirmed 2026-11-11.
 
+### L-171 · 2026-12-06 · A rule to run check is not enough; the push runs it (`check-runs-on-push`)
+- Context: L-169 `check-every-wiki-push` made "run check before any push" a rule after twelve wikis shipped errors. On 2026-12-06 an agent edited a gallery page in a wiki clone by hand, outside the skill, and pushed a first heading that repeated the page title plus a link to a folder; `check` reports both.
+- Rule: a rule an agent must remember fails when the skill never loads. preflight installs a git pre-push hook in every clone it makes, and `wikiwright.py hook DIR` adds it to any other clone, so the push itself refuses a page that fails `check --partial`.
+- Evidence: the mapwright wiki Gallery page, fixed 2026-12-06; tests `HookTests`.
+- Status: active; helpful 1; harmful 0; last_confirmed 2026-12-06.
+
 L-002 was confirmed again on 2026-10-26: preflight distinguished an existing wiki from a placeholder before writing.

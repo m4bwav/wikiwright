@@ -2,7 +2,7 @@
 name: wikiwright
 description: "Write or update a repository's GitHub wiki from the repository and its registry: survey the README, changelog, source, tests, issues and registry data, verify every example against the published package (npm or NuGet), write the page set for the repository's kind (Home, Getting started, API reference, behaviour, errors, Recipes, Commands, Versions and upgrading, FAQ, Development) with a sidebar and footer, push the .wiki.git repository and check every page is live. Use whenever the user asks to write, fill out, generate, create or update a wiki for a repo or package ('write a wiki for this repo', 'fill out the GitHub wiki', 'update the wiki for 2.4.0', 'wiki pages for my library', 'the wiki is empty'), a task adds even one wiki page, or a package-modernize run reaches its wiki step. Also for 'refresh wikiwright' and 'is wikiwright stale'. Not for the README alone, a docs site (GitHub Pages, Docusaurus), an Obsidian vault (obsidian-notes) or ai-docs (everlast)."
 metadata:
-  version: "1.1.3"
+  version: "1.2.0"
 ---
 
 # wikiwright
@@ -95,7 +95,7 @@ python <everwrite>/scripts/tells.py <wiki dir>/*.md
 
 ## Step 7: publish
 
-Run preflight again if it was `no-wiki-repo`. In the wiki working copy: commit (message names the version and the pages), then `git push`. Pages committed on top of the cloned placeholder make a plain fast-forward; `git push --force-with-lease origin master` is needed only when the working copy was started with `git init` instead of a clone (L-010 `placeholder-fast-forward`). Wiki repositories use `master`. Then:
+Run preflight again if it was `no-wiki-repo`. A clone made by preflight carries a pre-push hook that runs `check --partial` and refuses the push on errors; for a wiki cloned another way run `WW hook <wiki dir>` once (L-171 `check-runs-on-push`). Never bypass it with `--no-verify` to get a failing page out. In the wiki working copy: commit (message names the version and the pages), then `git push`. Pages committed on top of the cloned placeholder make a plain fast-forward; `git push --force-with-lease origin master` is needed only when the working copy was started with `git init` instead of a clone (L-010 `placeholder-fast-forward`). Wiki repositories use `master`. Then:
 
 ```
 WW live OWNER/REPO <wiki dir>

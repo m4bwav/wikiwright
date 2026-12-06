@@ -103,7 +103,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -269,6 +269,7 @@ def clone_state(url, clone, branch):
     else:
         run(["git", "clone", "-q", url, clone], check=True)
         print("clone: %s" % clone)
+    install_hook(clone)
     commits = run(["git", "-C", clone, "rev-list", "--count", "origin/" + branch], check=True).stdout.strip()
     files = run(["git", "-C", clone, "ls-tree", "-r", "--name-only", "origin/" + branch], check=True).stdout.splitlines()
     print("commits: %s  files: %d (%s)" % (commits, len(files), ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")))
@@ -276,6 +277,66 @@ def clone_state(url, clone, branch):
         print("STATE: placeholder (one first page; write the pages in this clone, commit and push to %s)" % branch)
     else:
         print("STATE: has-pages (existing content: read every page first; update, never overwrite)")
+    return 0
+
+
+HOOK_MARK = "# wikiwright pre-push hook"
+
+
+def hook_path(clone):
+    """The pre-push hook's path in a clone (follows core.hooksPath and worktrees), or None."""
+    r = run(["git", "-C", clone, "rev-parse", "--git-path", "hooks"])
+    if r.returncode != 0:
+        return None
+    hooks = r.stdout.strip()
+    if not os.path.isabs(hooks):
+        hooks = os.path.join(clone, hooks)
+    return os.path.join(hooks, "pre-push")
+
+
+def install_hook(clone, full=False):
+    """Write a pre-push hook into the wiki clone that runs check, so a push with errors is refused even
+    when no agent ran check by hand (L-171 `check-runs-on-push`)."""
+    path = hook_path(clone)
+    if path is None:
+        print("hook: %s is not a git clone" % clone)
+        return 2
+    if os.path.exists(path) and HOOK_MARK not in read_or_empty(path):
+        print("hook: %s has its own pre-push hook; left alone (call `wikiwright.py check` from it)" % path)
+        return 1
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    py = sys.executable.replace(os.sep, "/")
+    me = os.path.abspath(__file__).replace(os.sep, "/")
+    mode = "" if full else " --partial"
+    lines = [
+        "#!/bin/sh",
+        HOOK_MARK,
+        "# Refuses a push while check finds errors. Skip once: git push --no-verify",
+        '"%s" "%s" check "$(git rev-parse --show-toplevel)"%s || {' % (py, me, mode),
+        '  echo "wikiwright: check failed; fix the pages above or push with --no-verify" >&2',
+        "  exit 1",
+        "}",
+        "",
+    ]
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines))
+    try:
+        os.chmod(path, 0o755)
+    except OSError:
+        pass
+    print("hook: pre-push runs check%s in %s" % (mode, clone))
+    return 0
+
+
+def cmd_hook(a):
+    if not a.remove:
+        return install_hook(a.dir, full=a.full)
+    path = hook_path(a.dir)
+    if path and os.path.exists(path) and HOOK_MARK in read_or_empty(path):
+        os.remove(path)
+        print("hook: removed")
+    else:
+        print("hook: none of ours to remove")
     return 0
 
 
@@ -354,6 +415,7 @@ def cmd_preflight(a):
     else:
         run(["git", "clone", "-q", wiki_url(a.repo), a.clone], check=True)
         print("clone: %s" % a.clone)
+    install_hook(a.clone)
     commits = run(["git", "-C", a.clone, "rev-list", "--count", "origin/" + branch], check=True).stdout.strip()
     files = [f for f in run(["git", "-C", a.clone, "ls-tree", "-r", "--name-only", "origin/" + branch], check=True).stdout.splitlines()]
     size = 0
@@ -2302,6 +2364,11 @@ def main(argv=None):
     c.add_argument("--host", choices=KINDS, default="github",
                    help="the host's rules: navigation files, wikilinks, anchors, file names (default github)")
     c.set_defaults(fn=cmd_check)
+    hk = sub.add_parser("hook", help="install a pre-push hook in a wiki clone that runs check")
+    hk.add_argument("dir")
+    hk.add_argument("--full", action="store_true", help="run the full check (sidebar, footer), not --partial")
+    hk.add_argument("--remove", action="store_true", help="remove our hook")
+    hk.set_defaults(fn=cmd_hook)
     lv = sub.add_parser("live", help="check the published pages")
     lv.add_argument("repo", help="OWNER/REPO (GitHub) or the repository's URL on another host")
     lv.add_argument("dir", help="the working copy (for the page list, sidebar and footer)")
