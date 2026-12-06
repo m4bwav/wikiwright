@@ -20,7 +20,10 @@ If it prints a version in VERSION_RANGE, skip to [Getting started](Getting-Start
 
 1. STEP (Homebrew if the official guide recommends it, else the official installer).
 
-## Linux (Debian and Ubuntu)
+## Linux
+
+These steps are for Debian and Ubuntu; other distributions are not tested.
+
 
 1. STEP (apt, or the official guide).
 
