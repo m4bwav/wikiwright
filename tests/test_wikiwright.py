@@ -1969,5 +1969,43 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("neither registry.npmjs.org nor nuget.org has a package named nothing-here", out)
 
 
+class HookTests(unittest.TestCase):
+    """L-171 `check-runs-on-push`: the pre-push hook refuses a page that fails check."""
+
+    def git(self, *args, cwd):
+        return subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True)
+
+    def test_push_refused_then_allowed(self):
+        with tempfile.TemporaryDirectory() as d:
+            remote, clone = os.path.join(d, "r.git"), os.path.join(d, "w")
+            self.git("init", "-q", "--bare", remote, cwd=d)
+            self.git("clone", "-q", remote, clone, cwd=d)
+            for k, v in (("user.email", "t@example.com"), ("user.name", "t")):
+                self.git("config", k, v, cwd=clone)
+            code, out = run(["hook", clone])
+            self.assertEqual(code, 0, out)
+            write(clone, {"Gallery.md": "# Gallery\n\nMaps.\n"})
+            self.git("add", "-A", cwd=clone)
+            self.git("commit", "-qm", "bad", cwd=clone)
+            self.assertNotEqual(self.git("push", "-q", "origin", "HEAD", cwd=clone).returncode, 0)
+            write(clone, {"Home.md": "Widget maps.\n", "Gallery.md": "Maps.\n"})
+            self.git("add", "-A", cwd=clone)
+            self.git("commit", "-qm", "good", cwd=clone)
+            r = self.git("push", "-q", "origin", "HEAD", cwd=clone)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_foreign_hook_left_alone(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.git("init", "-q", d, cwd=d)
+            path = wikiwright.hook_path(d)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                fh.write("#!/bin/sh\nexit 0\n")
+            code, _ = run(["hook", d])
+            self.assertEqual(code, 1)
+            with open(path) as fh:
+                self.assertEqual(fh.read(), "#!/bin/sh\nexit 0\n")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
