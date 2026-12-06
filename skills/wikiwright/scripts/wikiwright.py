@@ -659,6 +659,11 @@ def cmd_check(a):
                     warn(f, n, "site-absolute link %s (breaks outside github.com)" % target)
                     continue
                 page, _, anchor = target.partition("#")
+                if re.search(r"\.(png|gif|jpe?g|svg|webp|avif)$", page, re.I):
+                    # an image, often the inside of a linked image [![alt](img.gif)](#anchor): a file, not a page
+                    if not os.path.isfile(os.path.join(d, page)):
+                        err(f, n, "image file not found: %s" % page)
+                    continue
                 if not page:
                     if anchor and anchor.lower() not in anchors.get(f[:-3].lower(), set()):
                         err(f, n, "no heading for #%s on this page" % anchor)

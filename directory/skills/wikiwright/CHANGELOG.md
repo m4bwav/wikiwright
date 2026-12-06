@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261206-4 · 2026-12-06 · Linked images are files, not pages (1.1.3)
+- because: in use on the pixelwright wiki, `check` reported 18 "link to missing page images/effects/*.gif" errors for a gallery of linked images (`[![alt](img.gif)](#anchor)`) whose files exist.
+- files: scripts/wikiwright.py (`cmd_check`, link loop), ../../tests/test_wikiwright.py, version fields.
+- A link target ending in an image extension is checked as a file under the wiki folder ("image file not found" when absent) and never as a page.
+
 ### C-20261206-3 · 2026-12-06 · Template Linux heading passes the checker (1.1.2)
 - because: in use on the artwright wiki, `wikiwright.py check` warned that the template's "Linux (Debian and Ubuntu)" heading looks like Title Case.
 - files: templates/pages/Install-Tool.template.md, version fields.
