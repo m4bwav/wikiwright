@@ -1,7 +1,7 @@
 {
   "name": "wikiwright",
   "icon": "./.claude-plugin/icon.png",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Write and update a repository's GitHub wiki from the repository and its registry, with every example verified against the published package (npm and NuGet): survey, page set per repository kind, sidebar and footer, publish through the .wiki.git repository and live check. The helper CLI and verification templates are in the GitHub repository.",
   "author": {
     "name": "Mark Rogers"

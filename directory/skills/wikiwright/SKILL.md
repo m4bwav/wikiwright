@@ -2,7 +2,7 @@
 name: wikiwright
 description: "Write or update a repository's GitHub wiki from the repository and its registry: survey the README, changelog, source, tests, issues and registry data, verify every example against the published package (npm or NuGet), write the page set for the repository's kind (Home, Getting started, API reference, behaviour, errors, Recipes, Commands, Versions and upgrading, FAQ, Development) with a sidebar and footer, push the .wiki.git repository and check every page is live. Use whenever the user asks to write, fill out, generate, create or update a wiki for a repo or package ('write a wiki for this repo', 'fill out the GitHub wiki', 'update the wiki for 2.4.0', 'wiki pages for my library', 'the wiki is empty'), a task adds even one wiki page, or a package-modernize run reaches its wiki step. Also for 'refresh wikiwright' and 'is wikiwright stale'. Not for the README alone, a docs site (GitHub Pages, Docusaurus), an Obsidian vault (obsidian-notes) or ai-docs (everlast)."
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
 ---
 
 # wikiwright
@@ -58,6 +58,10 @@ Before an example goes on a page, run it against the **published** version, inst
 - Run the repository's own tests once too; the counts go in the note.
 
 ## Step 5: write the pages
+
+Anything the user must install first (Python, Node, Git, ComfyUI, ffmpeg, a model, an API key) gets a Setup page set: Getting-Started, one Install page per prerequisite with per-OS steps a beginner can follow, and Troubleshooting, each README requirement linking to its page ([references/prerequisites.md](references/prerequisites.md)).
+
+Playable sound or video on a README or wiki page (sound effects, voice, music demos): [references/audio-players.md](references/audio-players.md).
 
 Conventions (full list in [references/page-sets.md](references/page-sets.md)):
 

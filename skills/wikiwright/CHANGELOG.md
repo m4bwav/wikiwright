@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261206-1 · 2026-12-06 · Setup pages for prerequisites (1.1.0)
+- because: user request: README lines like "install Python 3.11" stop new users; every plugin wiki should walk them from a bare machine to a first run.
+- files: references/prerequisites.md (new), templates/pages/Install-Tool.template.md (new), SKILL.md (Step 5), version fields.
+- Wikis gain a Setup set (Getting-Started, Install-<Tool> per prerequisite with Windows/macOS/Linux steps, check and verify commands, official sources only, Troubleshooting), and README requirements link to it.
+
 ### C-20261129-2 · 2026-11-29 · No download-and-run steps (1.0.3)
 - because: the Claude plugin directory refused 1.0.2: "a set-up step downloads and runs your code without pinning both its version and a checksum".
 - files: templates/npm/wiki-verify.template.mjs (the oldest-Node section), references/npm.md, npm-files.md, npm-requests.md, TESTS.md, MAINTENANCE.md, RESEARCH.md, ../../README.md (Privacy), ../../tests/snippet.test.mjs, version fields.
