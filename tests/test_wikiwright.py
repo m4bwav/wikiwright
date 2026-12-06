@@ -64,6 +64,15 @@ class CheckTests(unittest.TestCase):
         self.assertIn("no heading for #nope on API-Reference", out)
         self.assertIn("no heading for #here on this page", out)
 
+    def test_linked_image_is_a_file_not_a_page(self):
+        os.makedirs(os.path.join(self.d, "images"))
+        open(os.path.join(self.d, "images", "a.gif"), "wb").close()
+        write(self.d, {"Home.md": "Intro.\n\n## Here\n\n[![A](images/a.gif)](#here) [![B](images/b.gif)](#here)\n"})
+        code, out = run(["check", self.d])
+        self.assertNotIn("missing page images/a.gif", out)
+        self.assertNotIn("images/a.gif", out)
+        self.assertIn("image file not found: images/b.gif", out)
+
     def test_md_suffix_and_wikilink(self):
         write(self.d, {"Home.md": "[x](Getting-Started.md) and [[Getting-Started]]\n"})
         code, out = run(["check", self.d])
