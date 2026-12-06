@@ -59,6 +59,8 @@ Before an example goes on a page, run it against the **published** version, inst
 
 ## Step 5: write the pages
 
+Playable sound or video on a README or wiki page (sound effects, voice, music demos): [references/audio-players.md](references/audio-players.md).
+
 Conventions (full list in [references/page-sets.md](references/page-sets.md)):
 
 - File names hyphenated with a capital per word (`Getting-Started.md`).
