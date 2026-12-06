@@ -26,7 +26,7 @@ Add them to `_Sidebar.md` under a **Setup** heading, first in the sidebar.
 
 1. **Which version and why.** The exact range the plugin supports and what breaks outside it.
 2. **Check first.** The command that shows whether it is already there and which version, per OS, with the output a good install prints.
-3. **One section per OS**: Windows, macOS, Linux (Debian/Ubuntu; other distros "not tested" unless run). Each is numbered steps a non-programmer can follow: where to click, which box to tick ("Add python.exe to PATH" on the Windows installer), which terminal to open and how to open it.
+3. **One section per OS.** Windows, macOS, Linux (Debian/Ubuntu; other distros "not tested" unless run). Each is numbered steps a non-programmer can follow: where to click, which box to tick ("Add python.exe to PATH" on the Windows installer), which terminal to open and how to open it.
 4. **Official sources only.** Link the project's own download page or the OS package manager (winget, Homebrew, apt). Never a mirror, a third-party script, or a `curl ... | sh` line: the Claude plugin directory refuses download-and-run steps without a pinned version and checksum (wikiwright C-20261129-2), and new users cannot judge them.
 5. **Verify.** The command to run after install and its expected output. Tell the user to open a new terminal first when PATH changed.
 6. **Common failures** for that tool and OS, or a link to the matching Troubleshooting entry.

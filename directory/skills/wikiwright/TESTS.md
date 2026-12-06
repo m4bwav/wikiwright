@@ -8,6 +8,14 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261206-2 · 2026-12-06 · Python offline suite + everwrite tells.py · Windows 11 · passed
+- Offline suite passed for 1.1.1; tells.py reports 0 strong findings on the two Setup files.
+- led to: C-20261206-2
+
+### T-20261206-1 · 2026-12-06 · Python offline suite · Windows 11 · passed
+- Offline suite passed for 1.1.0 (new prerequisites reference and Install page template; no script behaviour change).
+- led to: C-20261206-1
+
 ### T-20261129-1 · 2026-11-29 · Python offline suite + `claude plugin validate directory` · Windows 11 · passed
 - Ran 97 tests, no failures, for 1.0.2 (directory edition build; the skill is unchanged). The generated directory/ passed `claude plugin validate`.
 - led to: C-20261129-1
