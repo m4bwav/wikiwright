@@ -46,6 +46,8 @@ const v=document.createElement('video'); v.preload='metadata'; v.src='/user-atta
 await new Promise(r=>v.onloadedmetadata=r); v.duration
 ```
 
+Two clips with the same length (musicwright 2026-12-05: two 28.7 s clips) cannot be told apart this way, and an in-page ranged `fetch` of the asset fails. Clear the textarea and upload each such clip alone; use that URL.
+
 `curl` without a session gets a 9-byte reply, so it cannot check these URLs.
 
 ## 3. Place on the pages
