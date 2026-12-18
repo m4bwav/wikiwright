@@ -7,6 +7,13 @@ Last refresh 2026-10-26; scheduling is recorded in evergreen.json.
 
 ## Refresh 2026-10-26
 
+### R-20261218-1 · 2026-12-18 · Quiet check
+- Summary: GitHub changelog 2026-11-15 to 2026-12-18 has no wiki or Markdown-rendering entry (github.blog/changelog now redirects to blog.github.com/changelog). Tooling: no skill or MCP server for writing a repository's own GitHub wiki found; results are GitHub MCP wrappers and DeepWiki/CodeWiki readers of generated docs (unchanged). Practice: nothing new. Testing: nothing new.
+- Track: subject, tooling, practice, testing
+- Sources: https://blog.github.com/changelog/
+- Magnitude: 0
+- Applied: none
+
 ### R-20261026-1: wiki mechanics and verification tools rechecked
 
 - Subject: GitHub still documents an initial page before cloning, a separate wiki repository and publication
@@ -51,7 +58,7 @@ Four tracks; every refresh runs at least one query on each (scope each to the pe
 
 Subject (the goal and the latest thinking on reaching it):
 
-- Fetch `github.blog/changelog/` directly and scan the entries since the last check (a plain "changelog wiki" search is noise)
+- Fetch `blog.github.com/changelog/` directly (github.blog/changelog redirects there since 2026-12) and scan the entries since the last check (a plain "changelog wiki" search is noise)
 - `site:docs.github.com wiki` (About wikis; Adding or editing wiki pages; Creating a footer or sidebar; Changing access permissions) and `site:github.blog/changelog wiki <year>`
 - `gh api` search of community discussions for "wiki api" (the discussion pages 404 without authentication)
 - `"file-based apps" dotnet PublishAot site:learn.microsoft.com` and npm registry API changes (`api.npmjs.org downloads` docs)
