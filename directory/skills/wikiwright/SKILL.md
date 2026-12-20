@@ -2,7 +2,7 @@
 name: wikiwright
 description: "Write or update a repository's GitHub wiki from the repository and its registry: survey the README, changelog, source, tests, issues and registry data, verify every example against the published package (npm or NuGet), write the page set for the repository's kind (Home, Getting started, API reference, behaviour, errors, Recipes, Commands, Versions and upgrading, FAQ, Development) with a sidebar and footer, push the .wiki.git repository and check every page is live. Use whenever the user asks to write, fill out, generate, create or update a wiki for a repo or package ('write a wiki for this repo', 'fill out the GitHub wiki', 'update the wiki for 2.4.0', 'wiki pages for my library', 'the wiki is empty'), a task adds even one wiki page, or a package-modernize run reaches its wiki step. Also for 'refresh wikiwright' and 'is wikiwright stale'. Not for the README alone, a docs site (GitHub Pages, Docusaurus), an Obsidian vault (obsidian-notes) or ai-docs (everlast)."
 metadata:
-  version: "1.1.3"
+  version: "1.3.0"
 ---
 
 # wikiwright
@@ -61,7 +61,9 @@ Before an example goes on a page, run it against the **published** version, inst
 
 Anything the user must install first (Python, Node, Git, ComfyUI, ffmpeg, a model, an API key) gets a Setup page set: Getting-Started, one Install page per prerequisite with per-OS steps a beginner can follow, and Troubleshooting, each README requirement linking to its page ([references/prerequisites.md](references/prerequisites.md)).
 
-Playable sound or video on a README or wiki page (sound effects, voice, music demos): [references/audio-players.md](references/audio-players.md).
+**Audio.** A GitHub wiki plays no audio file: `<audio>` and `<video>` are stripped and raw `.mp3`, `.wav` or committed `.mp4` links serve octet-stream (checked 2026-12-19). Every audio example (chords, rhythm, melody, sound effects) ships as an H.264+AAC MP4 whose video highlights each note, chord, beat or step as it plays (playhead and lit cells drawn from the same event list as the sound; a waveform gets a moving playhead with the played part tinted), uploaded as a user attachment through a PR or issue comment box without posting, its URL alone on a line, then checked on the live page. `check` flags audio links, media tags and non-attachment MP4 links (L-172 `wiki-audio-is-synced-mp4`). How: [references/audio-players.md](references/audio-players.md).
+
+**Page length (rule of thumb).** A reader should not scroll more than a few screens. When a Gallery, Recipes or other long page passes about 3-5 examples per topic, split it into category sub-pages behind a short index page (a thumbnail and one line each), each sub-page in the sidebar. `check` warns past 250 lines or 15 images and players (`--max-lines`, `--max-examples`; L-173 `split-long-pages`).
 
 Conventions (full list in [references/page-sets.md](references/page-sets.md)):
 
@@ -95,7 +97,7 @@ python <everwrite>/scripts/tells.py <wiki dir>/*.md
 
 ## Step 7: publish
 
-Run preflight again if it was `no-wiki-repo`. In the wiki working copy: commit (message names the version and the pages), then `git push`. Pages committed on top of the cloned placeholder make a plain fast-forward; `git push --force-with-lease origin master` is needed only when the working copy was started with `git init` instead of a clone (L-010 `placeholder-fast-forward`). Wiki repositories use `master`. Then:
+Run preflight again if it was `no-wiki-repo`. A clone made by preflight carries a pre-push hook that runs `check --partial` and refuses the push on errors; for a wiki cloned another way run `WW hook <wiki dir>` once (L-171 `check-runs-on-push`). Never bypass it with `--no-verify` to get a failing page out. In the wiki working copy: commit (message names the version and the pages), then `git push`. Pages committed on top of the cloned placeholder make a plain fast-forward; `git push --force-with-lease origin master` is needed only when the working copy was started with `git init` instead of a clone (L-010 `placeholder-fast-forward`). Wiki repositories use `master`. Then:
 
 ```
 WW live OWNER/REPO <wiki dir>

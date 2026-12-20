@@ -12,7 +12,12 @@ How to put playable audio (sound effects, voice lines, music) or short video int
 
 ## 1. Make the MP4
 
-Audio becomes video: a still picture (the repo logo over the sound's waveform) plus the sound. Renaming an audio file to `.mp4` does not work. Pad the end so short sounds are not cut off.
+**The video highlights each part as it plays** (owner rule, 2026-12-19). A still picture is not enough:
+- Music or rhythm: draw the notes, chords, beats or steps as cells; light the cell that sounds and move a playhead across. Take the times from the same event list that rendered the audio, so picture and sound cannot drift.
+- One sound effect or any waveform: draw the waveform, move a playhead across it in time and tint the part already played.
+- Render the frames (PIL, matplotlib or the generator's own drawer) at 20-30 fps, then mux with the audio: `ffmpeg -framerate 25 -i f%05d.png -i x.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart x.mp4`. Check a frame from the middle shows the highlight past the start.
+
+The static fallback below (logo over the waveform) is only for a README teaser where no event list exists. Renaming an audio file to `.mp4` does not work. Pad the end so short sounds are not cut off.
 
 ```bash
 L=path/to/logo.png
@@ -27,7 +32,7 @@ Check one frame (`ffmpeg -ss 0.5 -i demo-x.mp4 -frames:v 1 f.png`) and the lengt
 
 Use only sounds you may publish: your own procedural output, or files whose licence allows redistribution. Model output follows that model's licence. Keep private lab audio out of public repos.
 
-The route that works for an agent is the **wiki page editor**, in the maintainer's signed-in browser (Claude in Chrome or another browser tool):
+Two routes work for an agent, both in the maintainer's signed-in browser (Claude in Chrome). Since 2026-12-19 the easier one is **any PR or issue conversation page** of the repository: `find` the hidden comment-box file input (`input[type=file]#fc-new_comment_field`), `file_upload` the MP4s (the files must sit in a folder shared with the browser session; up to 10 MB per call; URLs come back in the order given), read the URLs from `#new_comment_field`, clear the box and never post. The other is the **wiki page editor**, in the maintainer's signed-in browser (Claude in Chrome or another browser tool):
 
 1. Open `https://github.com/OWNER/REPO/wiki/_new`. The wiki must exist; if it does not, see the first-page step in SKILL.md.
 2. Find the file input (`#wiki-fileupload`, accepts `.mp4 .mov .webm` and images) and upload all clips to it (Claude in Chrome: `find` "file input", then `file_upload` on that ref).
@@ -63,4 +68,5 @@ https://github.com/user-attachments/assets/<uuid>
 ```
 
 - README: a branch and a PR. In the wiki clone: commit and push.
+- Check on the live page, every time: each attachment line must render a `<video` (a fresh asset 404s for anonymous HEAD until a page references it, then plays). `wikiwright.py check` flags `.mp3`/`.wav`/`.ogg` links, `<audio>`/`<video>` tags and MP4 links that are not attachments.
 - Check: on the repo page, `document.querySelectorAll('article video').length`; for the wiki, fetch `/OWNER/REPO/wiki` and count `<video`.

@@ -8,6 +8,14 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261219-1 · 2026-12-19 · Python offline suite · Windows 11 · passed
+- 102 tests OK, including `test_audio_links_are_flagged` and `test_long_page_warns`.
+- `claude plugin eval` trigger suite with the no-plugin baseline arm: trigger-1..3 with 1.00 / without 0.00 (3 runs each arm); decoy-1..2 with 1.00 / without 1.00. 30 runs.
+- led to: C-20261219-1
+
+### T-20261206-3 · 2026-12-06 · Python offline suite · Windows 11 · passed
+- 100 tests OK, including the new `HookTests` (push refused on a repeated title, allowed once fixed; a foreign hook is left alone).
+
 ### T-20261206-2 · 2026-12-06 · Python offline suite + everwrite tells.py · Windows 11 · passed
 - Offline suite passed for 1.1.1; tells.py reports 0 strong findings on the two Setup files.
 - led to: C-20261206-2

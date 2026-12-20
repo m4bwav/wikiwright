@@ -103,7 +103,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -635,6 +635,30 @@ def same_words_key(text):
     return " ".join(re.findall(r"\w+", text.lower()))
 
 
+IMAGE_EMBED = re.compile(r"!\[[^\]]*\]\([^)]+\)|<img\b", re.I)
+ATTACHMENT_LINE = re.compile(r"^\s*https://github\.com/user-attachments/assets/[\w-]+\s*$")
+AUDIO_EXT = re.compile(r"[^\s()<>\"'\[\]]*\.(?:wav|mp3|ogg|oga|flac|m4a|aac|opus)(?=[\s)\"'#?]|$)", re.I)
+MP4_URL = re.compile(r"[^\s()<>\"'\[\]]*\.(?:mp4|webm|mov)(?=[\s)\"'#?]|$)", re.I)
+
+
+def audio_problems(line):
+    """GitHub wikis play no audio file (L-172 `wiki-audio-is-synced-mp4`): audio ships as an MP4 uploaded as a
+    user attachment, its URL alone on a line. Flags audio links, <audio>/<video> tags and committed or raw MP4s."""
+    out = []
+    if re.search(r"<(audio|video|source)\b", line, re.I):
+        out.append("<audio>/<video> tag: GitHub strips it; upload an MP4 as a user attachment and put its "
+                   "https://github.com/user-attachments/assets/<uuid> URL alone on a line")
+    for m in AUDIO_EXT.finditer(line):
+        out.append("audio file link %s: the wiki shows no player (raw files serve octet-stream); ship an "
+                   "H.264+AAC MP4 whose video highlights each part as it plays, as a user attachment" % m.group(0))
+    for m in MP4_URL.finditer(line):
+        if "user-attachments" not in m.group(0):
+            out.append("video link %s is not a player (committed or raw MP4s download); embed the "
+                       "user-attachments URL alone on a line" % m.group(0))
+            break
+    return out
+
+
 def cmd_check(a):
     d = a.dir
     if not os.path.isdir(d):
@@ -705,7 +729,11 @@ def cmd_check(a):
             elif line.strip():
                 previous = ("text", None)
         proper = proper_nouns(lines)
+        media, nonblank = 0, sum(1 for x in text.splitlines() if x.strip())
         for n, line in enumerate(lines, 1):
+            media += len(IMAGE_EMBED.findall(line)) + (1 if ATTACHMENT_LINE.match(line) else 0)
+            for msg in audio_problems(line):
+                err(f, n, msg)
             if "[[" in line and "]]" in line:
                 if kind in ("gitea", "forgejo", "gitlab"):
                     warn(f, n, "wikilink: %s resolves it, but [Text](Page-Name) works on every host" % kind)
@@ -743,6 +771,11 @@ def cmd_check(a):
                     err(f, n, "no heading for #%s on %s" % (anchor, names[key]))
                 if f == sidebar:
                     linked_from_sidebar.add(key)
+        # Page length (soft rule, L-173 `split-long-pages`): past a few screens, split into sub-pages.
+        if not f.startswith("_") and (nonblank > a.max_lines or media > a.max_examples):
+            warn(f, 0, "long page (%d lines, %d images or players): a reader should not scroll more than a few "
+                       "screens; split it into category sub-pages with a short index page (thumbnail and one line "
+                       "each)" % (nonblank, media))
     if sidebar in pages:
         for f in pages:
             key = f[:-3].lower()
@@ -2357,6 +2390,9 @@ def main(argv=None):
                    help="Gitea and Forgejo: create the wiki with a first page through the API (needs %s)" % TOKEN_ENV)
     p.set_defaults(fn=cmd_preflight)
     c = sub.add_parser("check", help="lint a wiki working copy")
+    c.add_argument("--max-lines", type=int, default=250, help="warn past this many non-blank lines (default 250)")
+    c.add_argument("--max-examples", type=int, default=15,
+                   help="warn past this many images or players on one page (default 15)")
     c.add_argument("dir")
     c.add_argument("--version", dest="version", help="the package version the footer must name")
     c.add_argument("--partial", action="store_true",
