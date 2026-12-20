@@ -63,7 +63,7 @@ Anything the user must install first (Python, Node, Git, ComfyUI, ffmpeg, a mode
 
 **Audio.** A GitHub wiki plays no audio file: `<audio>` and `<video>` are stripped and raw `.mp3`, `.wav` or committed `.mp4` links serve octet-stream (checked 2026-12-19). Every audio example (chords, rhythm, melody, sound effects) ships as an H.264+AAC MP4 whose video highlights each note, chord, beat or step as it plays (playhead and lit cells drawn from the same event list as the sound; a waveform gets a moving playhead with the played part tinted), uploaded as a user attachment through a PR or issue comment box without posting, its URL alone on a line, then checked on the live page. `check` flags audio links, media tags and non-attachment MP4 links (L-172 `wiki-audio-is-synced-mp4`). How: [references/audio-players.md](references/audio-players.md).
 
-**Page length (rule of thumb).** A reader should not scroll more than a few screens. When a Gallery, Recipes or other long page passes about 3-5 examples per topic, split it into category sub-pages behind a short index page (a thumbnail and one line each), each sub-page in the sidebar. `check` warns past 400 lines or 15 images and players (`--max-lines`, `--max-examples`; L-173 `split-long-pages`).
+**Page length (rule of thumb).** A reader should not scroll more than a few screens. When a Gallery, Recipes or other long page passes about 3-5 examples per topic, split it into category sub-pages behind a short index page (a thumbnail and one line each), each sub-page in the sidebar. `check` warns past 250 lines or 15 images and players (`--max-lines`, `--max-examples`; L-173 `split-long-pages`).
 
 Conventions (full list in [references/page-sets.md](references/page-sets.md)):
 

@@ -2392,7 +2392,7 @@ def main(argv=None):
                    help="Gitea and Forgejo: create the wiki with a first page through the API (needs %s)" % TOKEN_ENV)
     p.set_defaults(fn=cmd_preflight)
     c = sub.add_parser("check", help="lint a wiki working copy")
-    c.add_argument("--max-lines", type=int, default=400, help="warn past this many non-blank lines (default 400)")
+    c.add_argument("--max-lines", type=int, default=250, help="warn past this many non-blank lines (default 250)")
     c.add_argument("--max-examples", type=int, default=15,
                    help="warn past this many images or players on one page (default 15)")
     c.add_argument("dir")

@@ -383,7 +383,7 @@ L-001 to L-006 were seeded on 2026-09-28 from the two wikis written by hand befo
 
 ### L-173 · 2026-12-19 · Split long pages into category sub-pages (`split-long-pages`)
 - Trigger: owner request: the procwright Gallery made readers scroll many screens.
-- Rule (soft): a reader should not scroll more than a few screens. Past about 3-5 examples per topic, split a Gallery or Recipes page into category sub-pages behind a short index (thumbnail and one line each), every sub-page in the sidebar. `check` warns past 400 non-blank lines or 15 images and players.
+- Rule (soft): a reader should not scroll more than a few screens. Past about 3-5 examples per topic, split a Gallery or Recipes page into category sub-pages behind a short index (thumbnail and one line each), every sub-page in the sidebar. `check` warns past 250 non-blank lines or 15 images and players.
 - Evidence: procwright Gallery split into Mazes and levels, Audio, Visual and Text, 2026-12-19; tests `CheckTests.test_long_page_warns`.
 - Status: active; helpful 1; harmful 0; last_confirmed 2026-12-19.
 
