@@ -729,10 +729,8 @@ def cmd_check(a):
             elif line.strip():
                 previous = ("text", None)
         proper = proper_nouns(lines)
-        media, nonblank = 0, 0
+        media, nonblank = 0, sum(1 for x in text.splitlines() if x.strip())
         for n, line in enumerate(lines, 1):
-            if line.strip():
-                nonblank += 1
             media += len(IMAGE_EMBED.findall(line)) + (1 if ATTACHMENT_LINE.match(line) else 0)
             for msg in audio_problems(line):
                 err(f, n, msg)
