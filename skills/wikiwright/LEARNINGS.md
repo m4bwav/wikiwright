@@ -387,4 +387,10 @@ L-001 to L-006 were seeded on 2026-09-28 from the two wikis written by hand befo
 - Evidence: procwright Gallery split into Mazes and levels, Audio, Visual and Text, 2026-12-19; tests `CheckTests.test_long_page_warns`.
 - Status: active; helpful 1; harmful 0; last_confirmed 2026-12-19.
 
+### L-174 · 2026-12-19 · Every gallery item carries its description and recipe (`gallery-item-recipe`)
+- Trigger: owner request: gallery pictures and players showed results with no word on what they were or how to make them again.
+- Rule: each gallery image or player gets a brief description before it and a code block after it with the exact command and seed, or the prompt (model, seed) that made it. Index thumbnails linking to sub-pages are exempt. `check` errors on either missing.
+- Evidence: procwright wiki backfilled by its `tools/wiki_gallery.py --recipes`, 2026-12-19; tests `CheckTests.test_gallery_items_need_description_and_recipe`.
+- Status: active; helpful 1; harmful 0; last_confirmed 2026-12-19.
+
 L-002 was confirmed again on 2026-10-26: preflight distinguished an existing wiki from a placeholder before writing.

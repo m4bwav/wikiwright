@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261219-2 · 2026-12-19 · Gallery items need a description before and a recipe after (1.4.0)
+- because: user request, L-174 `gallery-item-recipe`, T-20261219-2.
+- files: SKILL.md (Step 5, Gallery items), scripts/wikiwright.py (`gallery_item_problems`, `cmd_check`), LEARNINGS.md, ../../tests/test_wikiwright.py, version fields.
+- On any page whose name contains "gallery", `check` errors when an image line or user-attachment player has no prose line before it (back to the previous item, heading or code block) or no code block after it (before the next item or heading). Linked index thumbnails are not items.
+
 ### C-20261219-1 · 2026-12-19 · Audio as synced MP4 attachments; split long pages (1.3.0)
 - because: user request (two owner rules), L-172 `wiki-audio-is-synced-mp4`, L-173 `split-long-pages`, T-20261219-1.
 - files: SKILL.md (Step 5), references/audio-players.md (make the MP4, upload, check), scripts/wikiwright.py (`audio_problems`, `cmd_check` length warning, `--max-lines`, `--max-examples`), LEARNINGS.md, ../../tests/test_wikiwright.py, version fields.

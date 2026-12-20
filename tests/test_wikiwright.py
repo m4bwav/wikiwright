@@ -85,6 +85,26 @@ class CheckTests(unittest.TestCase):
         self.assertIn("<audio>/<video> tag", out)
         self.assertEqual(out.count("Home.md:9:"), 0, out)  # the attachment URL line passes
 
+    def test_gallery_items_need_description_and_recipe(self):
+        os.makedirs(os.path.join(self.d, "images"))
+        open(os.path.join(self.d, "images", "a.png"), "wb").close()
+        url = "https://github.com/user-attachments/assets/0f1e2d3c-aaaa-bbbb-cccc-1234567890ab"
+        good = ("Intro.\n\n## Cave\n\nA seeded cave.\n\n![a](images/a.png)\n\n```sh\npcg.py cave --seed 1\n```\n\n"
+                "**coin, seed 1**\n\n" + url + "\n\n```\nprompt: a coin sound\n```\n")
+        bad = "Intro.\n\n## Cave\n\n![a](images/a.png)\n\nText after.\n\n## Coin\n\nA coin.\n\n" + url + "\n"
+        index = "Index.\n\n[![a](images/a.png)](Gallery-Good) and <a href=\"Gallery-Good\"><img src=\"images/a.png\"></a>\n"
+        write(self.d, {"Gallery-Good.md": good, "Gallery-Bad.md": bad, "Gallery.md": index,
+                       "Home.md": "Plain page.\n\n![a](images/a.png)\n"})
+        code, out = run(["check", self.d])
+        self.assertEqual(code, 1)
+        self.assertNotIn("Gallery-Good.md", out)
+        self.assertNotIn("Gallery.md:", out)
+        self.assertNotIn("Home.md:5", out)
+        self.assertIn("Gallery-Bad.md:5: error: gallery item with no description", out)
+        self.assertIn("Gallery-Bad.md:5: error: gallery item with no recipe", out)
+        self.assertIn("Gallery-Bad.md:13: error: gallery item with no recipe", out)
+        self.assertNotIn("Gallery-Bad.md:13: error: gallery item with no description", out)
+
     def test_long_page_warns(self):
         body = "Intro.\n\n" + "".join("## Ex %d\n\n![e](images/e.png)\n\n" % i for i in range(20))
         os.makedirs(os.path.join(self.d, "images"))
