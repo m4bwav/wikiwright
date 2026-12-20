@@ -8,6 +8,11 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261219-2 · 2026-12-19 · Python offline suite + trigger evals · Windows 11 · passed
+- 103 tests OK, including the new `test_gallery_items_need_description_and_recipe`. Live: procwright wiki clone 97 pages, 158 gallery-item errors before its `--recipes` backfill, 0 after.
+- `claude plugin eval` with the no-plugin baseline arm: trigger-1..3 with 1.00 / without 0.00, delta +1.00 (18 runs, $1.98); decoy-1..2 with 1.00 / without 1.00 (12 runs, $0.64).
+- led to: C-20261219-2
+
 ### T-20261219-1 · 2026-12-19 · Python offline suite · Windows 11 · passed
 - 102 tests OK, including `test_audio_links_are_flagged` and `test_long_page_warns`.
 - `claude plugin eval` trigger suite with the no-plugin baseline arm: trigger-1..3 with 1.00 / without 0.00 (3 runs each arm); decoy-1..2 with 1.00 / without 1.00. 30 runs.
