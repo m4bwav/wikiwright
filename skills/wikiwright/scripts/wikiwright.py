@@ -103,7 +103,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -659,6 +659,61 @@ def audio_problems(line):
     return out
 
 
+GALLERY_ITEM = re.compile(r"^\s*(!\[[^\]]*\]\([^)]+\)|<img\b[^>]*>)\s*$", re.I)
+
+
+def gallery_item_problems(text):
+    """Gallery items (L-174 `gallery-item-recipe`): every image or player on a page named *Gallery* has a
+    brief description before it and the command or prompt that made it, in a code block, after it.
+    An item is a line holding only an image or a user-attachment URL; linked thumbnails on an index page
+    ([![..](..)](Page) or <a href=..><img ..></a>) are not items. Returns [(line, message)]."""
+    lines = text.split("\n")
+    kinds, fence = [], None   # per line: fence (opening), code, item, heading, blank, text
+    for line in lines:
+        m = re.match(r"^\s*(```+|~~~+)", line)
+        if fence:
+            kinds.append("code")
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            continue
+        if m:
+            fence = m.group(1)
+            kinds.append("fence")
+        elif GALLERY_ITEM.match(line) or ATTACHMENT_LINE.match(line):
+            kinds.append("item")
+        elif re.match(r"^#{1,6}\s", line):
+            kinds.append("heading")
+        elif not line.strip():
+            kinds.append("blank")
+        else:
+            kinds.append("text")
+    out = []
+    for i, k in enumerate(kinds):
+        if k != "item":
+            continue
+        described = recipe = False
+        for j in range(i - 1, -1, -1):
+            if kinds[j] in ("item", "heading", "code", "fence"):
+                break
+            if kinds[j] == "text":
+                described = True
+                break
+        for j in range(i + 1, len(kinds)):
+            if kinds[j] in ("item", "heading"):
+                break
+            if kinds[j] == "fence":
+                recipe = True
+                break
+        what = lines[i].strip()[:70]
+        if not described:
+            out.append((i + 1, "gallery item with no description before it (a sentence or two on what it "
+                               "shows): " + what))
+        if not recipe:
+            out.append((i + 1, "gallery item with no recipe after it (a code block with the exact command and "
+                               "seed, or the prompt that made it): " + what))
+    return out
+
+
 def cmd_check(a):
     d = a.dir
     if not os.path.isdir(d):
@@ -771,6 +826,9 @@ def cmd_check(a):
                     err(f, n, "no heading for #%s on %s" % (anchor, names[key]))
                 if f == sidebar:
                     linked_from_sidebar.add(key)
+        if "gallery" in f.lower() and not f.startswith("_"):
+            for n, msg in gallery_item_problems(text):
+                err(f, n, msg)
         # Page length (soft rule, L-173 `split-long-pages`): past a few screens, split into sub-pages.
         if not f.startswith("_") and (nonblank > a.max_lines or media > a.max_examples):
             warn(f, 0, "long page (%d lines, %d images or players): a reader should not scroll more than a few "
