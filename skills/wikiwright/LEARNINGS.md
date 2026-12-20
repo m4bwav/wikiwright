@@ -375,4 +375,16 @@ L-001 to L-006 were seeded on 2026-09-28 from the two wikis written by hand befo
 - Evidence: the mapwright wiki Gallery page, fixed 2026-12-06; tests `HookTests`.
 - Status: active; helpful 1; harmful 0; last_confirmed 2026-12-06.
 
+### L-172 · 2026-12-19 · Wiki audio is a synced MP4 attachment (`wiki-audio-is-synced-mp4`)
+- Trigger: owner correction on the procwright wiki. MP3 links "played" only by redirect in some browsers; raw wiki files are served `application/octet-stream`, `<audio>`/`<video>` are stripped, and a still-picture MP4 shows nothing of the music.
+- Rule: every audio example ships as an H.264+AAC MP4 whose video highlights each note, chord, beat or step in sync (playhead and lit cells from the same event list; waveforms get a moving playhead with the played part tinted), uploaded as a user attachment through a PR or issue comment box without posting, URL alone on a line, verified on the live page. `check` errors on audio links, media tags and non-attachment MP4 links.
+- Evidence: procwright wiki sfx and music pages, 2026-12-19; tests `CheckTests.test_audio_links_are_flagged`.
+- Status: active; helpful 1; harmful 0; last_confirmed 2026-12-19.
+
+### L-173 · 2026-12-19 · Split long pages into category sub-pages (`split-long-pages`)
+- Trigger: owner request: the procwright Gallery made readers scroll many screens.
+- Rule (soft): a reader should not scroll more than a few screens. Past about 3-5 examples per topic, split a Gallery or Recipes page into category sub-pages behind a short index (thumbnail and one line each), every sub-page in the sidebar. `check` warns past 400 non-blank lines or 15 images and players.
+- Evidence: procwright Gallery split into Mazes and levels, Audio, Visual and Text, 2026-12-19; tests `CheckTests.test_long_page_warns`.
+- Status: active; helpful 1; harmful 0; last_confirmed 2026-12-19.
+
 L-002 was confirmed again on 2026-10-26: preflight distinguished an existing wiki from a placeholder before writing.

@@ -73,6 +73,28 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn("images/a.gif", out)
         self.assertIn("image file not found: images/b.gif", out)
 
+    def test_audio_links_are_flagged(self):
+        write(self.d, {"Home.md": "Intro.\n\n[Listen](audio/beat.mp3) and https://raw.githubusercontent.com/wiki/o/r/a.wav\n\n"
+                                  "[clip](audio/chords.mp4)\n\n<audio controls src=\"x.ogg\"></audio>\n\n"
+                                  "https://github.com/user-attachments/assets/0f1e2d3c-aaaa-bbbb-cccc-1234567890ab\n"})
+        code, out = run(["check", self.d])
+        self.assertEqual(code, 1)
+        self.assertIn("audio file link audio/beat.mp3", out)
+        self.assertIn("a.wav", out)
+        self.assertIn("video link audio/chords.mp4 is not a player", out)
+        self.assertIn("<audio>/<video> tag", out)
+        self.assertEqual(out.count("Home.md:9:"), 0, out)  # the attachment URL line passes
+
+    def test_long_page_warns(self):
+        body = "Intro.\n\n" + "".join("## Ex %d\n\n![e](images/e.png)\n\n" % i for i in range(20))
+        os.makedirs(os.path.join(self.d, "images"))
+        open(os.path.join(self.d, "images", "e.png"), "wb").close()
+        write(self.d, {"Home.md": body})
+        code, out = run(["check", self.d])
+        self.assertIn("long page", out)
+        code, out = run(["check", self.d, "--max-examples", "30"])
+        self.assertNotIn("long page", out)
+
     def test_md_suffix_and_wikilink(self):
         write(self.d, {"Home.md": "[x](Getting-Started.md) and [[Getting-Started]]\n"})
         code, out = run(["check", self.d])

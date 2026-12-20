@@ -4,6 +4,16 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261219-1 · 2026-12-19 · Audio as synced MP4 attachments; split long pages (1.3.0)
+- because: user request (two owner rules), L-172 `wiki-audio-is-synced-mp4`, L-173 `split-long-pages`, T-20261219-1.
+- files: SKILL.md (Step 5), references/audio-players.md (make the MP4, upload, check), scripts/wikiwright.py (`audio_problems`, `cmd_check` length warning, `--max-lines`, `--max-examples`), LEARNINGS.md, ../../tests/test_wikiwright.py, version fields.
+- `check` errors on `.mp3`/`.wav`/`.ogg` and similar links, `<audio>`/`<video>` tags and MP4 links that are not user attachments, and warns when a page passes 400 non-blank lines or 15 images and players. The audio reference now requires a video that highlights each part as it plays and adds the PR comment-box upload route.
+
+### C-20261206-5 · 2026-12-06 · The push runs check: pre-push hook (1.2.0)
+- because: L-171 `check-runs-on-push` (a hand-edited wiki page shipped a repeated title although L-169 already said to run check).
+- files: scripts/wikiwright.py (`install_hook`, `cmd_hook`, preflight clone paths, `hook` parser), SKILL.md (Step 7), LEARNINGS.md, ../../tests/test_wikiwright.py (`HookTests`), version fields.
+- New `hook DIR [--full] [--remove]` writes a pre-push hook that runs `check --partial` (or the full check) and refuses the push on errors; preflight installs it in every clone it makes. A clone's own pre-push hook is left alone.
+
 ### C-20261206-4 · 2026-12-06 · Linked images are files, not pages (1.1.3)
 - because: in use on the pixelwright wiki, `check` reported 18 "link to missing page images/effects/*.gif" errors for a gallery of linked images (`[![alt](img.gif)](#anchor)`) whose files exist.
 - files: scripts/wikiwright.py (`cmd_check`, link loop), ../../tests/test_wikiwright.py, version fields.

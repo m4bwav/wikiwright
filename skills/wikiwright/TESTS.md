@@ -8,6 +8,10 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261219-1 · 2026-12-19 · Python offline suite · Windows 11 · passed
+- 102 tests OK, including `test_audio_links_are_flagged` and `test_long_page_warns`.
+- led to: C-20261219-1
+
 ### T-20261206-3 · 2026-12-06 · Python offline suite · Windows 11 · passed
 - 100 tests OK, including the new `HookTests` (push refused on a repeated title, allowed once fixed; a foreign hook is left alone).
 
