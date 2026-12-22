@@ -8,7 +8,7 @@ Last refresh 2026-10-26; scheduling is recorded in evergreen.json.
 ## Refresh 2026-10-26
 
 ### R-20261222-1 · 2026-12-22 · How GitHub cuts a table row into cells
-- Summary: the GitHub Flavored Markdown spec (0.29-gfm, section 4.10) wants a pipe inside a cell escaped, inside other inline spans too (example 200), fills a short row with empty cells and ignores the cells past the header's count (example 204). GitHub's renderer does the same. In 32 public wikis (274 pages with a table, 470 tables, 4,148 rows) one row lost cells, and it is the one `check` reports. With the backslash taken out of the escaped pipes on those pages, 20 more rows were cut; `check` reported each of them and no other.
+- Summary: the GitHub Flavored Markdown spec (0.29-gfm, section 4.10) wants a pipe inside a cell escaped, inside other inline spans too (example 200), fills a short row with empty cells and ignores the cells past the header's count (example 204). GitHub's renderer does the same. In 32 public wikis (274 pages with a table, 470 tables, 4,148 rows) one row lost cells, and it is the one `check` reports. With the backslash taken out of the escaped pipes on those pages, 20 more rows were cut; `check` reported each of them and no other. On 106 documentation pages of five public repositories that do hold such rows, GitHub cut 208 rows, the same 208 that `check` reports, and none of the other 4,552.
 - Not checked: GitLab, Gitea, Forgejo and Azure DevOps. `check` applies the rule there too, because an escaped pipe is right on every host that follows the spec.
 - Track: subject
 - Sources: https://github.github.com/gfm/#tables-extension-, GitHub's markdown API (POST /markdown)
