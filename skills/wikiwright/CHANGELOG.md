@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · `check` fails a table row that loses its last cells (1.6.0)
+- because: L-176 `pipe-in-code-cuts-the-row`, R-20261222-1, T-20261222-1.
+- files: scripts/wikiwright.py (`table_cells`, `table_problems`, `cmd_check`), SKILL.md (Step 6), README.md, ../../tests/test_wikiwright.py.
+- A table keeps as many cells as its header has and drops the rest of a row without a message. A pipe inside a cell starts a new one, in backticks too, unless a backslash stands right before it. So the row of an options table that named `--rng python|splitmix` lost the second value and both flags after it.
+- `check` names the line and the text that would be missing. A page that still holds `<BS>` is read the way `unbs` will leave it.
+
 ### C-20261221-3 · 2026-12-21 · Learnings consolidated (1.5.0)
 - because: 30 active entries against a limit of 25, and 31 more that had been promoted but still stood in the file.
 - files: LEARNINGS.md (L-175 `named-fix-is-owed` new), LEARNINGS-ARCHIVE.md.

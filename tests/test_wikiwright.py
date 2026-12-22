@@ -116,6 +116,28 @@ class CheckTests(unittest.TestCase):
         self.assertIn("Gallery-Bad.md:13: error: gallery item with no recipe", out)
         self.assertNotIn("Gallery-Bad.md:13: error: gallery item with no description", out)
 
+    def test_a_table_row_that_loses_text_is_an_error(self):
+        """L-176: GitHub cuts a row at a pipe in backticks too and drops the cells past the header's count."""
+        page = ("Options.\n\n| Option | Meaning |\n|---|---|\n"
+                "| `--rng numpy|python` | Which generator; `--twice` runs it again |\n"   # 5: loses its last cell
+                "| `--rng numpy\\|python` | Which generator |\n"                          # escaped: whole
+                "| `-q` | Quiet | |\n"                                                     # an empty cell more: nothing lost
+                "| `-v` |\n"                                                               # a cell short: filled up
+                "| `--map a<BS>|b` | A pair |\n"                                           # whole once unbs has run
+                "\nText with a | pipe | in | it.\n\n"
+                "```\n| a |\n|---|\n| b | c |\n```\n\n"                                    # a sample in a fence
+                "    | a |\n    |---|\n    | b | c |\n\n"                                  # and an indented one
+                "One | Two\n--- | :-:\n1 | 2 | 3\n\n"                                      # 25: no outer pipes
+                "> | a |\n> |---|\n> | b | c |\n")                                         # 29: quoted
+        write(self.d, {"Commands.md": page, "_Sidebar.md": GOOD["_Sidebar.md"] + "- [Commands](Commands)\n"})
+        code, out = run(["check", self.d])
+        self.assertEqual(code, 1)
+        self.assertEqual(re.findall(r"Commands\.md:(\d+): error: (\d cells under a header of \d), so the page drops \"(.*?)\":",
+                                    out),
+                         [("5", "3 cells under a header of 2", "Which generator; `--twice` runs it again"),
+                          ("25", "3 cells under a header of 2", "3"), ("29", "2 cells under a header of 1", "c")])
+        self.assertEqual(out.count("Commands.md:9:"), 1, out)   # only the <BS> left in the page
+
     def test_long_page_warns(self):
         body = "Intro.\n\n" + "".join("## Ex %d\n\n![e](images/e.png)\n\n" % i for i in range(20))
         os.makedirs(os.path.join(self.d, "images"))

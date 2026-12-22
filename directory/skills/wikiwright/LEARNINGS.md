@@ -6,7 +6,15 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
-None but the newest: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](https://github.com/m4bwav/wikiwright/blob/master/skills/wikiwright/LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
+None but the two newest: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](https://github.com/m4bwav/wikiwright/blob/master/skills/wikiwright/LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
+
+### L-176 · 2026-12-22 · A pipe in backticks still ends a table cell, and the row loses its end (`pipe-in-code-cuts-the-row`)
+- Trigger: three published wiki pages each showed one row cut short. An options table that names `--rng python|splitmix` lost the second value and the two flags after it, a table of errors lost the end of a message with `||` in it, and a version table lost the end of a command and its link. `check`, the reread and `live` passed all three: the page answers 200, and the source looks right in an editor.
+- Hypothesis: whoever writes the page takes code in backticks as closed to Markdown. GitHub cuts the row into cells before it reads inline code, and it drops the cells past the header's count without a word.
+- Rule: write every pipe inside a table cell as `\|`, in backticks too. `check` fails the row and names the lost text. If that text is a whole second row, a line break is missing instead.
+- Evidence: R-20261222-1, T-20261222-1
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-22
 
 ### L-175 · 2026-12-21 · A lesson that names a fix in the helper is owed work, not a rule (`named-fix-is-owed`)
 - Trigger: L-149 (2026-10-03), L-153 (10-08), L-161 (10-24) and L-165 (10-25) each ended with "Fix in the helper: ..." and a check to do by hand until then. L-158 and L-164 wrote down one trap twice as a rule for writing programs. None of the fixes existed on 2026-12-21, so a page with a missing picture still passed `check`.

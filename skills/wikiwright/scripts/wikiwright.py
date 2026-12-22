@@ -12,7 +12,8 @@ Subcommands
       Lint a wiki working copy before pushing: page links resolve, anchors
       exist, no wikilinks, LF only, no <BS> placeholders left, sidebar and
       footer present (not with --partial), footer names the version and a
-      date, fences balanced, no AI attribution.
+      date, fences balanced, no table row with more cells than its header
+      (the host drops the rest), no AI attribution.
   outputs DIR VERIFY_OUTPUT... [--address URL]
       Every block a page presents as output, and every //=> value, must
       appear in the verification script's saved output (the fixture's
@@ -104,7 +105,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -757,6 +758,37 @@ def gallery_item_problems(text):
     return out
 
 
+TABLE_RULE = re.compile(r"\|?(\s*:?-+:?\s*\|)*(\s*:?-+:?)?")   # the alignment row under a table's header
+
+
+def table_cells(line):
+    """The cells as GitHub cuts them: at every pipe with no backslash right before it, inside backticks too."""
+    line = re.sub(r"^\s*(?:> ?)+", "", line).strip()
+    cells = [c.strip() for c in re.split(r"(?<!\\)\|", line[line.startswith("|"):])]
+    return cells if cells[-1] else cells[:-1]
+
+
+def table_problems(text):
+    """Rows that lose text (L-176 `pipe-in-code-cuts-the-row`): a table keeps as many cells as its header has and
+    drops the rest of a row without a word (GitHub Flavored Markdown 4.10, seen on a live wiki page 2026-12-22).
+    Returns [(line, message)]."""
+    lines = [raw if stripped.strip() else "" for stripped, raw in zip(strip_code(text)[0], text.split("\n"))]
+    out, width = [], 0   # width: the columns of the table the line stands in
+    for n, line in enumerate(lines, 1):
+        if "|" not in line:
+            width = 0
+        elif width:
+            lost = " | ".join(table_cells(line)[width:]).strip(" |")
+            if lost:
+                out.append((n, "%d cells under a header of %d, so the page drops \"%s\": a pipe inside a cell needs a "
+                               "backslash before it, in backticks too" % (len(table_cells(line)), width, lost[:70])))
+        elif n < len(lines) and "|" in lines[n] and "-" in lines[n] and not re.match(r"\s{4}", line):
+            below = re.sub(r"^\s*(?:> ?)+", "", lines[n]).strip()
+            if TABLE_RULE.fullmatch(below) and len(table_cells(below)) == len(table_cells(line)):
+                width = len(table_cells(line))
+    return out
+
+
 def cmd_check(a):
     d = a.dir
     if not os.path.isdir(d):
@@ -875,6 +907,8 @@ def cmd_check(a):
                     err(f, n, "no heading for #%s on %s" % (anchor, names[key]))
                 if f == sidebar:
                     linked_from_sidebar.add(key)
+        for n, msg in table_problems(text.replace(BS, "\\")):
+            err(f, n, msg)
         if "gallery" in f.lower() and not f.startswith("_"):
             for n, msg in gallery_item_problems(text):
                 err(f, n, msg)
