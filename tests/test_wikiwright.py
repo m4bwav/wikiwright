@@ -2336,6 +2336,49 @@ class CommandsTests(unittest.TestCase):
         self.commands("--name", "cli", "--write", tool=cli)
         self.assertIn("| [`serve`](#serve) | serve it on a port |", self.page())
 
+    def test_the_list_in_the_tools_description_explains_its_commands(self):
+        write(self.d, {"told.py": """import argparse
+DOC = '''told: a tool whose description lists its commands.
+
+  told.py new NAME [--force]    start a record
+  told.py run RECORD [--dry]
+                                run it, and stop
+                                at the first fault
+  told.py list                  every record; new ones first
+      new here is a word of the text, not a command
+  told.py show  NAME [--all]    one record
+  told.py mend  <name>
+  told.py tag add TITLE         label a record
+Commands:
+  told.py copy NAME TO
+                                copy a record
+  told.py stop NAME
+
+The run itself is
+  not described here.
+'''
+ap = argparse.ArgumentParser(description=DOC, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--data", default="/home/someone/data", help="the data folder (default %(default)s)")
+sub = ap.add_subparsers(dest="cmd")
+for name in ("new", "run", "list", "show", "mend", "copy", "tag"):
+    sub.add_parser(name)
+sub.add_parser("stop", help="end a run")
+ap.parse_args()
+"""})
+        write(self.wiki, {"Getting-Started.md": "Install it, then `told.py new x`.\n"})
+        code, out = self.commands("--write", tool=os.path.join(self.d, "told.py"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("says nothing about 1 of 8 commands: mend", out)
+        self.assertRegex(out, r"Command-List\.md:\d+: warn: a path of this computer: /home/someone/data")
+        page = self.page()
+        self.assertIn("| [`new`](#new) | start a record |", page)
+        self.assertIn("| [`run`](#run) | run it, and stop at the first fault |", page)
+        self.assertIn("| [`list`](#list) | every record; new ones first new here is a word of the text, not a command |", page)
+        self.assertIn("| [`stop`](#stop) | end a run |", page)
+        self.assertIn("| [`show`](#show) | one record |", page)
+        self.assertIn("| [`copy`](#copy) | copy a record |", page)
+        self.assertIn("| [`tag`](#tag) | label a record |", page)
+
     def test_an_alias_counts_as_the_tool(self):
         write(self.wiki, {"Getting-Started.md": "Install it. `TW gone`\n"})
         self.assertEqual(self.commands()[0], 0)

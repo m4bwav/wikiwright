@@ -48,7 +48,8 @@ WW commands <wiki dir> --version 1.4.0 -- python scripts/tool.py
 - The first line writes `Command-List.md`: a table with one line per command, then the usage and options of each, folded away. Paths of this computer in a default are shortened (`~`, `<temp>`, `<scripts>`). Link it from Home and the sidebar, and name its version in the footer when the other pages describe an older one.
 - The second line is the check at a release. It fails when the saved page is behind the help, and when a page shows a command or an option the tool no longer has.
 - Only `--help` is run, in an empty folder, for the tool and two levels of commands. It reads argparse's layout, and help with a "Commands:" list. A tool with more than one script gets one page each (`--page`).
-- "The help says nothing about ..." names commands without a one-line text. Write that text in the tool (`help=` in argparse), not on the wiki: an agent reads it there too.
+- "The help says nothing about ..." names commands without a one-line text. Write that text in the tool, not on the wiki: an agent reads it there too. Either `help=` in argparse, or print the list the script's docstring already holds (`description=__doc__` with `RawDescriptionHelpFormatter`): one `tool.py name ARGS   what it does` per command, the text after two spaces or on deeper lines.
+- "A path of this computer" is a default taken from your settings. Run the command again with that variable or config file out of the way; never publish the path.
 - A page that shows a refused command on purpose passes when the refusal stands in the same block, or in "there is no `tool --x`". Otherwise put `<!-- commands: skip (reason) -->` on the line before.
 - `check` and `outputs` leave the generated page alone.
 
