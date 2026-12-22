@@ -4,6 +4,30 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-3 · 2026-12-21 · Learnings consolidated (1.5.0)
+- because: 30 active entries against a limit of 25, and 31 more that had been promoted but still stood in the file.
+- files: LEARNINGS.md (L-175 `named-fix-is-owed` new), LEARNINGS-ARCHIVE.md.
+- Each entry carries where its rule lives now. LEARNINGS.md went from 68 KB to 2 KB.
+
+### C-20261221-2 · 2026-12-21 · Plugins and tools without a registry have a reference (1.5.0)
+- because: L-148, L-153, L-156, L-157, L-159, L-160, L-163, L-166, L-167, L-168 (ten plugin wikis written with rules that stood only in LEARNINGS.md); L-014, L-016, L-151, L-152, L-154 and L-170 had no home in a reference either.
+- files: references/plugin-cli.md (new), SKILL.md (Steps 3, 4, 6, 7), references/page-sets.md, publishing.md, nuget.md, npm-requests.md.
+- The new page says what counts as the published copy when no registry has one, which pages to write (counted over 46 plugin wikis), how to write the verification program, and how to run a tool that reads a keyed service, the maintainer's computer or live public data. publishing.md's `no-wiki-repo` row now says what SKILL.md Step 1 has said since 1.0.0: make the first page in the browser, and ask only when that is not possible.
+
+### C-20261221-1 · 2026-12-21 · Pictures are checked before and after the push, and four gaps closed (1.5.0)
+- because: L-161 `wiki-images-unchecked`, L-149 `intro-window-crosses-sentence`, L-153 `python-cli-console-pages`, L-158 and L-164 (triple quotes), L-165 `data-blocks-unchecked`, the log entry of 2026-12-11 (a hook left with a dead path), T-20261221-1.
+- files: scripts/wikiwright.py (`image_targets`, `exact_file`, `check_images`, `lasting_path`, `install_hook`, `is_intro`, `cmd_check`, `cmd_live`, `cmd_snippets`), ../../tests/test_wikiwright.py.
+- `check` fails a page that embeds a picture the wiki does not hold, or holds under another spelling (Windows accepts `Real.png` for `real.png`; the host does not).
+- `live` requests every embedded picture. github.com answers 302 for a missing one too, so it follows the redirect to the raw file (`--no-images` skips this).
+- A pre-push hook installed from a git worktree names the main clone's script, since a worktree is deleted after its merge; a hook whose script is gone says so and how to install it again, where it used to blame the pages.
+- `outputs` no longer reads a YAML or JSON example as output because of a word in the sentence before the one that introduces it.
+- `snippets` finds page code in a triple-quoted string wherever the quotes stand, counts the input data blocks a program holds, names those none holds, and says when a page set has no program code to check.
+
+### C-20261219-2 · 2026-12-19 · Gallery items need a description before and a recipe after (1.4.0)
+- because: user request, L-174 `gallery-item-recipe`, T-20261219-2.
+- files: SKILL.md (Step 5, Gallery items), scripts/wikiwright.py (`gallery_item_problems`, `cmd_check`), LEARNINGS.md, ../../tests/test_wikiwright.py, version fields.
+- On any page whose name contains "gallery", `check` errors when an image line or user-attachment player has no prose line before it (back to the previous item, heading or code block) or no code block after it (before the next item or heading). Linked index thumbnails are not items.
+
 ### C-20261219-1 · 2026-12-19 · Audio as synced MP4 attachments; split long pages (1.3.0)
 - because: user request (two owner rules), L-172 `wiki-audio-is-synced-mp4`, L-173 `split-long-pages`, T-20261219-1.
 - files: SKILL.md (Step 5), references/audio-players.md (make the MP4, upload, check), scripts/wikiwright.py (`audio_problems`, `cmd_check` length warning, `--max-lines`, `--max-examples`), LEARNINGS.md, ../../tests/test_wikiwright.py, version fields.
@@ -267,7 +291,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - `wikiwright.py releasecheck 0.7.2` checks the four version fields, this entry and T-20260930-2.
 
 ### C-20260930-4 · 2026-09-30 · A page never repeats the title the host prints (`title-printed-once`)
-- because: user request (Mark, on get-title-at-url's wiki: "Getting Started" printed by GitHub, then the page's own "Getting started"; "saying the same thing twice exactly is a mistake most humans wouldn't make"); L-139
+- because: user request (on get-title-at-url's wiki: "Getting Started" printed by GitHub, then the page's own "Getting started"; "saying the same thing twice exactly is a mistake most humans wouldn't make"); L-139
 - files: scripts/wikiwright.py (`check`: a first heading with the file-name title's words, and a heading straight under one with the same words, are errors; `same_words_key()`); tests/test_wikiwright.py (`test_title_printed_once`; the fixtures no longer open with their title); references/page-sets.md (Conventions: the rule, which used to allow a `#` heading repeating the title); SKILL.md (Step 5); LEARNINGS.md (L-139; L-136 to L-138 shortened to their rule, full text in LEARNINGS-ARCHIVE.md); everwrite's checker gained the same tell (`repeated-heading`, `--wiki`; its C-20260930-1)
 - page-sets.md had said a page may start "with a `#` heading that repeats the title", so five of the nine wikis did: 44 pages across get-title-at-url, is-an-image-url, markdown-plain-link-replacer, JsonPrettyPrinter and RandomNameGeneratorLibrary. Each wiki was fixed the same day (the first heading and its blank line removed, the footer date moved) and passed `check` and `live`.
 

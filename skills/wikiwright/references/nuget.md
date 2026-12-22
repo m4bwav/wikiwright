@@ -20,6 +20,8 @@ curl -s "https://azuresearch-usnc.nuget.org/query?q=packageid:ID&prerelease=true
 curl -sO https://api.nuget.org/v3-flatcontainer/ID/VERSION/ID.VERSION.nupkg              # unzip -l: lib/ folders, README, icon
 ```
 
+A large API reference is generated, not typed (L-151 `api-from-published-dll`). Reflect over `lib/<tfm>/X.dll` from the downloaded `.nupkg`, one line per type and member with its C# signature and XML doc id, and join the summaries, remarks and exceptions from the package's `X.xml`. Compare that listing with the same one from the previous published version: it fills the "since" column and proves "nothing removed or changed" on Versions and upgrading. Take internal references (plan and ticket numbers) out of the XML text, and save the generator beside the wiki note. UniverseGenerator 1.0.0 has 84 public types; its page came out at 936 lines, with 128 new members and none removed (2026-10-03).
+
 ## The verification program
 
 A .NET 10 file-based app from [../templates/nuget/wiki-verify.template.cs](../templates/nuget/wiki-verify.template.cs). Start with the helper, which writes the template filled in and cut to the sections the survey calls for, so the template is never read or cut by hand; then build and run it in a scratch folder outside any project cone:
@@ -41,6 +43,7 @@ Measured 2026-10-01 against the 42,477-byte template: the core alone is 10,199 b
 
 - Build first: a plain first `dotnet run` prints its build warnings into the output.
 - `#:package ID@VERSION` pins the published package, so the working tree cannot leak in.
+- Minutes after a push, restore can fail with `NU1102` although nuget.org already lists the version: NuGet keeps the version list in its HTTP cache for about 30 minutes. Set both `NUGET_PACKAGES` and `NUGET_HTTP_CACHE_PATH` to empty scratch folders for any check right after a release; the first alone is not enough (L-152 `nuget-http-cache-lag`, 2026-10-03).
 - `#:property PublishAot=false` is required whenever reflection runs: .NET 10 file-based apps enable native AOT by default, and reflection-based System.Text.Json then throws `InvalidOperationException: Reflection-based serialization has been disabled` even under `dotnet run` (learn.microsoft.com/dotnet/core/sdk/file-based-apps).
 - Two runs of the same file at once contend for its build output. Use separate folders, or `dotnet build` once and then `dotnet run --no-build`.
 - A file-based app picks up `Directory.Build.props` and `global.json` from parent folders; the scratchpad avoids both.

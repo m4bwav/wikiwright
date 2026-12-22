@@ -73,6 +73,17 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn("images/a.gif", out)
         self.assertIn("image file not found: images/b.gif", out)
 
+    def test_an_embedded_image_must_exist_in_its_own_spelling(self):
+        """L-161: a plain ![x](missing.png) passed; Windows also accepted a name that 404s on the host."""
+        os.makedirs(os.path.join(self.d, "images"))
+        open(os.path.join(self.d, "images", "Real.png"), "wb").close()
+        write(self.d, {"Home.md": "Intro.\n\n![A](images/Real.png) ![B](images/none.png)\n\n![C](images/real.png)\n\n"
+                                  "<img src=\"images/gone.svg\" width=\"9\"> ![D](https://example.com/x.png)\n\n"
+                                  "`![E](images/in-code.png)`\n"})
+        out = run(["check", self.d])[1]
+        self.assertEqual(sorted(re.findall(r"image file not found: (\S+)", out)),
+                         ["images/gone.svg", "images/none.png", "images/real.png"])
+
     def test_audio_links_are_flagged(self):
         write(self.d, {"Home.md": "Intro.\n\n[Listen](audio/beat.mp3) and https://raw.githubusercontent.com/wiki/o/r/a.wav\n\n"
                                   "[clip](audio/chords.mp4)\n\n<audio controls src=\"x.ogg\"></audio>\n\n"
@@ -341,6 +352,37 @@ class SnippetsTests(unittest.TestCase):
         # The marker is not the prose line before the block: outputs still reads the intro above it.
         self.assertEqual(wikiwright.fences("Output:\n<!-- snippets: skip -->\n```\nx\n```\n")[0]["prev"], "Output:")
 
+    def test_input_data_in_no_program_is_named(self):
+        """L-165: a config the reader copies was read by neither outputs nor snippets."""
+        Q = "'" * 3
+        write(self.d, {"Home.md": "Write this file.@@```json@{@  \"a\": 1@}@```@@And this one.@@```yaml@b: 2@```@".replace("@", chr(10))})
+        with open(self.program, "a", encoding="utf-8", newline=chr(10)) as fh:
+            fh.write("@CONFIG = Q@{@  \"a\": 1@}@Q@".replace("Q", Q).replace("@", chr(10)))
+        code, out = run(["snippets", self.d, self.program])
+        self.assertEqual(code, 0, out)
+        self.assertIn("note: 1 input data blocks are in no program's text", out)
+        self.assertIn("Home.md:11", out)
+        self.assertIn("1 data blocks held", out)
+
+    def test_a_triple_quote_on_the_first_and_last_line_hides_nothing(self):
+        """L-158, L-164: a string opened as CODE = \"\"\"import w put the page's first line behind the quotes."""
+        write(self.d, {"Home.md": "Run this.\n\n```python\nimport w\n\nw.go()\n```\n\n"
+                                  "Save this.\n\n```json\n{\n  \"a\": 1\n}\n```\n"})
+        for prefix, end in (("", '"' * 3), ("", "'" * 3), ("r", '"' * 3)):
+            with open(self.program, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("CODE = {0}{1}import w\n\nw.go(){1}\n".format(prefix, end))
+                fh.write("CONFIG = " + prefix + end + "{\n  \"a\": 1\n}" + end + "\n")
+            code, out = run(["snippets", self.d, self.program])
+            self.assertEqual(code, 0, out)
+            self.assertIn("1 blocks checked, 0 missing", out)
+            self.assertIn("1 data blocks held", out)
+
+    def test_console_only_pages_say_what_checks_them(self):
+        write(self.d, {"Home.md": "It prints:@@```text@$ widget a@ok@```@".replace("@", chr(10))})
+        code, out = run(["snippets", self.d, self.program])
+        self.assertEqual(code, 0, out)
+        self.assertIn("note: no program code on these pages", out)
+
     def test_string_literal_snippet(self):
         write(self.d, {"Home.md": "```js\nimport w from 'widget';\n\nconsole.log(w('a'));\n```\n"})
         with open(self.program, "w", encoding="utf-8", newline="\n") as fh:
@@ -404,6 +446,13 @@ class OutputFormsTests(unittest.TestCase):
         self.assertEqual(blocks(near), [("block", "{}")])
         self.assertEqual(blocks(far), [])
         self.assertEqual(blocks(connective), [("block", "{")])
+
+    def test_an_output_word_in_the_sentence_before_introduces_nothing(self):
+        """L-149: "... because the checker exits 1. The step looks like this:" read a config as output."""
+        page = "A strong hit fails the job because the checker exits 1. The step looks like this:\n\n```yaml\n- run: x\n```\n"
+        self.assertEqual(blocks(page), [])
+        self.assertEqual(blocks("Run it on 24.18. It prints:\n\n```\nx\n```\n"), [("block", "x")])
+        self.assertEqual(blocks("The output of version 1.2 is:\n\n```\nx\n```\n"), [("block", "x")])
 
     def test_values_in_comments(self):
         page = (
@@ -507,7 +556,7 @@ class FakeHost:
                 self.end_headers()
                 self.wfile.write(data)
 
-            do_GET = do_POST = do_PATCH = answer
+            do_GET = do_POST = do_PATCH = do_HEAD = answer
 
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -656,6 +705,22 @@ class LiveAnchorTests(unittest.TestCase):
                       "1 bare #anchor links in the sidebar or footer not checked", out)
         for path in ("/o/r/wiki/Home", "/o/r/wiki", "/o/r/wiki/Getting-Started"):
             self.assertEqual(seen.count("GET " + path), 1, seen)
+
+    def test_live_follows_an_embedded_image_to_its_raw_file(self):
+        """L-161: github.com redirects a missing image to the wiki root, so a 302 alone says nothing."""
+        write(self.d, {"Home.md": "## Pages\n\n![A](images/a.png) and ![B](images/b.png)\n"})
+        self.routes["/o/r/wiki/images/a.png"] = (302, {"Location": "/raw/o/r/images/a.png"}, "")
+        self.routes["/raw/o/r/images/a.png"] = (200, {}, "")
+        self.routes["/o/r/wiki/images/b.png"] = (302, {"Location": "/o/r/wiki/"}, "")
+        code, out, _ = self.live()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL image Home: images/b.png (no such file)", out)
+        self.assertIn("FAIL images: 2 files, 1 missing", out)
+        self.assertIn("images not checked", self.live("--no-images")[1])
+        self.routes["/o/r/wiki/images/b.png"] = (200, {}, "")
+        code, out, _ = self.live()
+        self.assertEqual(code, 0, out)
+        self.assertIn("ok   images: 2 files, 0 missing", out)
 
     def test_a_wrong_anchor_fails_with_its_page_link_and_id(self):
         write(self.d, {"Home.md": "[Install](Getting-Started#installing) [ok](Getting-Started#install) "
@@ -2035,6 +2100,46 @@ class HookTests(unittest.TestCase):
             self.git("commit", "-qm", "good", cwd=clone)
             r = self.git("push", "-q", "origin", "HEAD", cwd=clone)
             self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_hook_installed_from_a_worktree_names_the_main_clone(self):
+        """2026-12-11: a hook kept the path of a worktree that was removed after its merge, and every push failed."""
+        with tempfile.TemporaryDirectory() as d:
+            d = os.path.realpath(d)
+            main, tree = os.path.join(d, "main"), os.path.join(d, "tree")
+            self.git("init", "-q", main, cwd=d)
+            write(main, {"tool.py": "x\n"})
+            self.git("add", "-A", cwd=main)
+            self.git("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "one", cwd=main)
+            self.git("worktree", "add", "-q", tree, "-b", "other", cwd=main)
+            write(tree, {"new.py": "x\n"})
+            same = os.path.join(main, "tool.py")
+            self.assertTrue(os.path.samefile(wikiwright.lasting_path(os.path.join(tree, "tool.py")), same))
+            self.assertTrue(os.path.samefile(wikiwright.lasting_path(same), same))
+            new = os.path.join(tree, "new.py")  # not merged yet: the main clone has no such file
+            self.assertTrue(os.path.samefile(wikiwright.lasting_path(new), new))
+            outside = os.path.join(d, "loose.py")
+            write(d, {"loose.py": "x\n"})
+            self.assertTrue(os.path.samefile(wikiwright.lasting_path(outside), outside))
+
+    def test_a_hook_whose_script_is_gone_says_how_to_repair_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            remote, clone = os.path.join(d, "r.git"), os.path.join(d, "w")
+            self.git("init", "-q", "--bare", remote, cwd=d)
+            self.git("clone", "-q", remote, clone, cwd=d)
+            self.assertEqual(run(["hook", clone])[0], 0)
+            path = wikiwright.hook_path(clone)
+            with open(path, encoding="utf-8") as fh:
+                hook = fh.read()
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(hook.replace("wikiwright.py\"", "gone.py\""))
+            write(clone, {"Home.md": "Widget maps.\n"})
+            self.git("add", "-A", cwd=clone)
+            self.git("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "good", cwd=clone)
+            r = self.git("push", "-q", "origin", "HEAD", cwd=clone)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("the check script is gone", r.stderr)
+            self.assertIn("wikiwright.py hook .", r.stderr)
+            self.assertNotIn("fix the pages above", r.stderr)
 
     def test_foreign_hook_left_alone(self):
         with tempfile.TemporaryDirectory() as d:

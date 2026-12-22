@@ -8,6 +8,14 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261221-1 · 2026-12-21 · unit tests and every local wiki · Windows 11 native, Python 3.14 · 111/111
+- `python tests/test_wikiwright.py`: 111 tests, 8 of them new; each new one fails on 1.4.0's script.
+- Old script against new over 67 local wikis (1,066 pages): 2,781 output blocks read, none changed; 521 embedded pictures, none reported missing.
+- `live` on a public wiki with 83 pictures: 83 served, 0 failures; the anchors were left out of that run.
+- `snippets` on a plugin wiki with nine JSON examples: six are in its program (three of them behind a quote on the first line, which 1.4.0 could not see) and three are in none.
+- No eval suite was run: the description did not change, and the action cases end before the push, so no route they grade changed.
+- led to: C-20261221-1, C-20261221-2, C-20261221-3
+
 ### T-20261219-2 · 2026-12-19 · Python offline suite + trigger evals · Windows 11 · passed
 - 103 tests OK, including the new `test_gallery_items_need_description_and_recipe`. Live: procwright wiki clone 97 pages, 158 gallery-item errors before its `--recipes` backfill, 0 after.
 - `claude plugin eval` with the no-plugin baseline arm: trigger-1..3 with 1.00 / without 0.00, delta +1.00 (18 runs, $1.98); decoy-1..2 with 1.00 / without 1.00 (12 runs, $0.64).

@@ -23,12 +23,14 @@ Which pages a wiki gets, what goes on each, and the rules every page follows. Re
 | Deterministic or seeded output | seeded-random-utilities, RandomNameGeneratorLibrary ([page-sets-seeded.md](page-sets-seeded.md)) |
 | Output is files on disk | format-json-files (the CLI set, with the rules in [page-sets-cli.md](page-sets-cli.md)); TrailerClipper (media files, [programs-and-media.md](programs-and-media.md)) |
 | Command-line tool | TrailerClipper.Tool (2026-09-30: the set in [page-sets-cli.md](page-sets-cli.md), in union with its library's, eleven pages) |
+| Plugin of agent skills, or a tool with no registry | everwrite and nine more plugins (2026-10); the set in [plugin-cli.md](plugin-cli.md) |
 | Application, website, monorepo | not yet (see the end of this page) |
 | Hosts other than GitHub | host mechanics measured 2026-09-29 without an account (Gitea, Forgejo, GitLab; Azure DevOps reads only); one real wiki, format-json-files on a local Forgejo 16.0.5, on 2026-09-29 ([hosts.md](hosts.md)) |
 
 Beside this page, read only what the package needs:
 
 - [page-sets-cli.md](page-sets-cli.md): a command line, a command-line tool, or files on disk
+- [plugin-cli.md](plugin-cli.md): a plugin of agent skills, or a tool released only on GitHub
 - [page-sets-seeded.md](page-sets-seeded.md): seeded or deterministic output
 - [golden-captures.md](golden-captures.md): golden captures of old versions (npm and NuGet)
 - [programs-and-media.md](programs-and-media.md): the package runs an external program, or its output is media or other binary files
@@ -86,6 +88,7 @@ An application, a website and a monorepo with several packages have no tested pa
 - Versions: the API reference names the version that introduced each member later than the page's baseline; the footer names the current version and the date the wiki was last updated.
 - Numbers from the registry (downloads, sizes, dates) carry the date they were read.
 - Two packages from one repository (a library and its tool): the footer names both packages and their versions ("This wiki describes TrailerClipper and TrailerClipper.Tool 2.0.0 ... Both packages are MIT licensed."), the sidebar links both registry pages, and `WW registry` runs once per package. `check --version` takes one version, which served here since both were 2.0.0.
+- Pictures live in the wiki itself, in `images/` or its root, and are linked with a relative path in the file's exact spelling: `![The board](images/board.png)`; PNG, GIF and SVG all render (checked 2026-10-25). `check` fails a page whose picture is not in the folder, and `live` requests each one after the push (L-161 `wiki-images-unchecked`). Draw them with the verification program from sample content, never from someone's real artwork without their yes.
 - LF line endings, UTF-8 without a byte order mark.
 - No AI attribution in pages or wiki commits.
 - Prose is checked with the everwrite checker when it is installed (`tells.py *.md`); zero strong findings.
@@ -96,7 +99,7 @@ It finds every block a page presents as output and every `//=>` value, and repor
 
 - **Output blocks.** A block counts as output when:
   - its fence is `text`, `console` or `output`;
-  - the line before it ends with a colon and one of the six words before the colon is like "Output", "is", "gives", "prints" or "returns", or it is a short connective such as "becomes";
+  - it is untagged or tagged as data (`json`, `yaml`, `xml`), and the line before it either ends with a colon and has a word like "Output", "is", "gives", "prints" or "returns" among the last six of that sentence, or is a short connective such as "becomes";
   - it follows its input block or its code block directly, untagged. A command right after a code block therefore needs its fence tag (```sh).
 - **Values in code blocks.** `//=>` and `# =>` values, quoted or JSON-like values in comments, comments after a print call or on a PowerShell expression line, and comment lines that close a block (the NuGet wikis' forms, L-110 `outputs-in-comments`).
 - **Transcripts.** Commands in a `$ ` transcript are skipped; what follows each one is checked.
@@ -104,7 +107,9 @@ It finds every block a page presents as output and every `//=>` value, and repor
 
 ## How `wikiwright.py snippets` reads a page
 
-`outputs` proves where each output came from; `snippets` proves the code above it is the code that ran. Every block fenced `csharp`, `fsharp`, `js`, `ts`, `python`, `powershell` or `sh` must appear in one of the program files as a run of lines. Each line is compared stripped. Blank lines and whole-line comments are left out on both sides, so a snippet indented inside a lambda, `// "True"` on the page, and a lint comment in the program all pass. A trailing comment that shows a value is dropped too. The program is also read with template-literal escapes undone, and each one-line string literal that holds `\n` is read as a snippet of its own. A C# raw string or a PowerShell here-string needs nothing undone, so a page's F# script held in one is found as written. A shell block that only runs commands (`dotnet add package X`, `npm ci`) is counted as a command and not checked; one with a loop, a branch or an assignment is a script and is checked. `<!-- snippets: skip (reason) -->` on the line before a block skips it: use it for a type signature or a declaration that no program runs. When the pages hold code and nothing was checked, it fails, as `outputs` does (L-136 `zero-checked-passes`).
+`outputs` proves where each output came from; `snippets` proves the code above it is the code that ran. Every block fenced `csharp`, `fsharp`, `js`, `ts`, `python`, `powershell` or `sh` must appear in one of the program files as a run of lines. Each line is compared stripped. Blank lines and whole-line comments are left out on both sides, so a snippet indented inside a lambda, `// "True"` on the page, and a lint comment in the program all pass. A trailing comment that shows a value is dropped too. The program is also read with template-literal escapes undone and with each triple quote as a line break, and each one-line string literal that holds `\n` is read as a snippet of its own. A C# raw string or a PowerShell here-string needs nothing undone, so a page's F# script held in one is found as written. A shell block that only runs commands (`dotnet add package X`, `npm ci`) is counted as a command and not checked; one with a loop, a branch or an assignment is a script and is checked. `<!-- snippets: skip (reason) -->` on the line before a block skips it: use it for a type signature or a declaration that no program runs. When the pages hold code and nothing was checked, it fails, as `outputs` does (L-136 `zero-checked-passes`).
+
+Two notes do not change its exit code. Input data (`json`, `yaml`, `xml` and the like that `outputs` does not read as output) is looked up in the programs' text: the last line counts the blocks held, and a note names the ones in no program, which nothing ran (L-165 `data-blocks-unchecked`). Pages with no program code at all get a note that the `outputs` count is the check to read (L-153 `python-cli-console-pages`).
 
 Keep each page's code in the program as the page shows it. The NuGet template runs the F# and PowerShell snippets from raw strings, and IsImageUrlDotNet's program held its C# snippets the same way: all 18 were found. The npm template's `snippet()` does the same from a template literal ([npm.md](npm.md), "The scratch project"). npm scripts saved before 0.7.1 load the package with `await import()` and wrap each case in a call of their own, so their pages fail `snippets` until the cases move into `snippet()`.
 
