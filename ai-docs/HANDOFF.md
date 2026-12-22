@@ -4,12 +4,13 @@ Updated 2026-12-22. See [INDEX.md](INDEX.md) and [log/](log/README.md).
 
 ## Current work
 
-1.6.0: `check` fails a table row that has more cells than the header, because the page drops the rest
-(L-176 `pipe-in-code-cuts-the-row`). Before it, 1.5.0: `check` and `live` cover the pictures a page embeds, `snippets` reads triple-quoted strings and names input
+1.7.0: `commands` compares a wiki with the tool's own help and writes the full command list as a page of its own
+(L-177 `wikis-fall-behind-by-omission`, [page-sets-cli.md](../skills/wikiwright/references/page-sets-cli.md)). Before it, 1.6.0: `check` fails a table row that has more cells than the header, because the page drops the rest
+(L-176 `pipe-in-code-cuts-the-row`). In 1.5.0: `check` and `live` cover the pictures a page embeds, `snippets` reads triple-quoted strings and names input
 data no program holds, `outputs` keeps the colon rule inside its sentence, and the pre-push hook survives a deleted
 worktree. New reference: [plugin-cli.md](../skills/wikiwright/references/plugin-cli.md), for plugins and tools that no
 registry carries. LEARNINGS.md was consolidated from 61 entries to one. Details are in the
-[changelog](../skills/wikiwright/CHANGELOG.md), C-20261222-1 and C-20261221-1 to 3.
+[changelog](../skills/wikiwright/CHANGELOG.md), C-20261222-1 and 2, C-20261221-1 to 3.
 
 ## Next single action
 
@@ -17,6 +18,8 @@ Nothing owed. Research is next due 2027-01-07. No registry publishing is authori
 
 ## Still deferred
 
+- `commands` has no action case in the eval suite: the cases there work on a library, and this verb needs a tool with a
+  command line.
 - A verification-program scaffold for a Python command line (L-153): plugin-cli.md says how to write one by hand, and
   every plugin wiki so far has a saved program to start from.
 - Gates for prose claims and hand-copied tables: only Step 6's reread catches them.

@@ -26,6 +26,7 @@ A first run against the published copy is also a test of the release. Polywright
 | How the agent works (`How-The-Skill-Works.md`, or named for the subject: `How-Claims-Are-Checked.md`) | What the agent does with the skill, step by step, and where it stops to ask. |
 | What the bundled tool decides (`What-The-Checker-Flags.md`, `How-Verdicts-Are-Reached.md`) | The rules behind the script's answers, each with a verified example. |
 | Commands (`Commands.md`) | Every command of the bundled script: usage, options, exit codes, real transcripts ([page-sets-cli.md](page-sets-cli.md)). |
+| Command list (`Command-List.md`) | Written by `WW commands --write` from the script's own help and renewed at every release ([page-sets-cli.md](page-sets-cli.md#the-command-list)). With more than about 15 commands, let Commands hold the main ones and point here for the rest. |
 | Works with (`Works-with.md`) | Sibling plugins it calls or is called by, and the contract between them. |
 | Recipes, Versions and upgrading, FAQ, Development | As in the [Library set](page-sets.md#library). |
 

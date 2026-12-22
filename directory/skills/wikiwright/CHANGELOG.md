@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-2 · 2026-12-22 · `commands` compares a wiki with the tool's own help and writes the full command list (1.7.0)
+- because: L-177 `wikis-fall-behind-by-omission`, T-20261222-2.
+- files: scripts/wikiwright.py (`cmd_commands` and its helpers, `cmd_outputs`, `cmd_check`), SKILL.md (Step 6, Update mode), references/page-sets-cli.md ("The command list"), references/plugin-cli.md, README.md, ../../tests/test_wikiwright.py.
+- An error is a command or an option on a page that the tool no longer has, or a saved list that is behind the help. A warning counts the commands and options no page names, and the commands the help itself says nothing about.
+- `--write` saves the help as `Command-List.md`. The wiki of a tool with 82 commands gets all of them in 13 seconds, and the next release renews the page with the same line.
+
 ### C-20261222-1 · 2026-12-22 · `check` fails a table row that loses its last cells (1.6.0)
 - because: L-176 `pipe-in-code-cuts-the-row`, R-20261222-1, T-20261222-1.
 - files: scripts/wikiwright.py (`table_cells`, `table_problems`, `cmd_check`), SKILL.md (Step 6), README.md, ../../tests/test_wikiwright.py.
