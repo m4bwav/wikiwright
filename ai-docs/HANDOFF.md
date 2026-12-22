@@ -1,14 +1,15 @@
 # Handoff
 
-Updated 2026-12-21. See [INDEX.md](INDEX.md) and [log/](log/README.md).
+Updated 2026-12-22. See [INDEX.md](INDEX.md) and [log/](log/README.md).
 
 ## Current work
 
-1.5.0: `check` and `live` cover the pictures a page embeds, `snippets` reads triple-quoted strings and names input
+1.6.0: `check` fails a table row that has more cells than the header, because the page drops the rest
+(L-176 `pipe-in-code-cuts-the-row`). Before it, 1.5.0: `check` and `live` cover the pictures a page embeds, `snippets` reads triple-quoted strings and names input
 data no program holds, `outputs` keeps the colon rule inside its sentence, and the pre-push hook survives a deleted
 worktree. New reference: [plugin-cli.md](../skills/wikiwright/references/plugin-cli.md), for plugins and tools that no
 registry carries. LEARNINGS.md was consolidated from 61 entries to one. Details are in the
-[changelog](../skills/wikiwright/CHANGELOG.md), C-20261221-1 to 3.
+[changelog](../skills/wikiwright/CHANGELOG.md), C-20261222-1 and C-20261221-1 to 3.
 
 ## Next single action
 

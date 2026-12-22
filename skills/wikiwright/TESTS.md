@@ -8,6 +8,15 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · unit tests, every local wiki, and 32 public wikis against GitHub's renderer · Windows 11 native, Python 3.14 · 113/113
+- `python tests/test_wikiwright.py`: 113 tests, 1 of them new; it fails on 1.5.0's script.
+- Old script against new over 67 local wikis: three get one error each (three real cut rows), and the output for the other 64 is the same.
+- Held out, never used while writing the check: 1,463 pages of 32 public wikis. GitHub rendered the 274 pages with a table, and each of the 4,148 source rows was compared, word by word, with the row it became. One row lost cells; `check` reports that one and no other. Four more rows lost one word each, a `<value>` or `<li>` that the page takes for a tag; that is a different fault, and `check` does not look for it.
+- The same pages with the backslash taken out of their escaped pipes: 20 rows cut, 20 reported, none missed.
+- 106 documentation pages of five public repositories that hold such rows, also rendered by GitHub: 208 rows cut, the same 208 reported, none of the other 4,552 rows cut.
+- No eval suite was run: the description did not change, and neither did a route the cases grade.
+- led to: C-20261222-1
+
 ### T-20261221-1 · 2026-12-21 · unit tests and every local wiki · Windows 11 native, Python 3.14 · 111/111
 - `python tests/test_wikiwright.py`: 111 tests, 8 of them new; each new one fails on 1.4.0's script.
 - Old script against new over 67 local wikis (1,066 pages): 2,781 output blocks read, none changed; 521 embedded pictures, none reported missing.
