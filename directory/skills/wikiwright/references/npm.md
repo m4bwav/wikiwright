@@ -34,7 +34,7 @@ npm install --prefix <scratch> PACKAGE@VERSION typescript
 
 `scaffold` also writes `<scratch>/package.json` as `{"private": true}` when the folder has none, and never replaces one. Without it, `npm install` in that folder installs into the nearest parent folder holding a `package.json` or `node_modules` (`npm prefix` in an empty subfolder printed the parent, 2026-09-30). `npm init -y --prefix <dir>` is no substitute: it still writes `package.json` into the current folder, not `<dir>`. A stray `package.json` made Yarn 4 refuse to install in the sixth run, and one landed in the skill's own source folder the same day (L-017). `npm install --prefix` does install into `<dir>`. A second folder for an old version (`OLD`) needs its own `package.json`, written with the editor.
 
-`scaffold` writes [../templates/npm/wiki-verify.template.mjs](../templates/npm/wiki-verify.template.mjs) with the package and version filled in and only the sections the package needs, then prints the bytes, the sections kept and what to fill next. Add the cases and run `node wiki-verify.mjs`. The core, always kept:
+`scaffold` writes [../templates/npm/wiki-verify.template.mjs](https://github.com/m4bwav/wikiwright/blob/master/skills/wikiwright/templates/npm/wiki-verify.template.mjs) with the package and version filled in and only the sections the package needs, then prints the bytes, the sections kept and what to fill next. Add the cases and run `node wiki-verify.mjs`. The core, always kept:
 
 - checks that the installed version is the one the wiki describes
 - imports the package both ways (`import` and `createRequire`) and lists the exports of each, which is the API reference's export list

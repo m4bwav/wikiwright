@@ -24,7 +24,7 @@ A large API reference is generated, not typed (L-151 `api-from-published-dll`). 
 
 ## The verification program
 
-A .NET 10 file-based app from [../templates/nuget/wiki-verify.template.cs](../templates/nuget/wiki-verify.template.cs). Start with the helper, which writes the template filled in and cut to the sections the survey calls for, so the template is never read or cut by hand; then build and run it in a scratch folder outside any project cone:
+A .NET 10 file-based app from [../templates/nuget/wiki-verify.template.cs](https://github.com/m4bwav/wikiwright/blob/master/skills/wikiwright/templates/nuget/wiki-verify.template.cs). Start with the helper, which writes the template filled in and cut to the sections the survey calls for, so the template is never read or cut by hand; then build and run it in a scratch folder outside any project cone:
 
 ```sh
 python scripts/wikiwright.py scaffold nuget ID VERSION --namespace NS --type T -o <scratch>/wiki-verify.cs
