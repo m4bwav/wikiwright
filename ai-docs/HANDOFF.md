@@ -4,7 +4,7 @@ Updated 2026-12-22. See [INDEX.md](INDEX.md) and [log/](log/README.md).
 
 ## Current work
 
-1.7.1: `commands` also reads the command list in a tool's own description. In 1.7.0: `commands` compares a wiki with the tool's own help and writes the full command list as a page of its own
+1.7.2: `commands` without `--version` accepts a saved list under the version it names, and `releasecheck` reads the root `plugin.json` too. 1.7.1: `commands` also reads the command list in a tool's own description. In 1.7.0: `commands` compares a wiki with the tool's own help and writes the full command list as a page of its own
 (L-177 `wikis-fall-behind-by-omission`, [page-sets-cli.md](../skills/wikiwright/references/page-sets-cli.md)). Before it, 1.6.0: `check` fails a table row that has more cells than the header, because the page drops the rest
 (L-176 `pipe-in-code-cuts-the-row`). In 1.5.0: `check` and `live` cover the pictures a page embeds, `snippets` reads triple-quoted strings and names input
 data no program holds, `outputs` keeps the colon rule inside its sentence, and the pre-push hook survives a deleted

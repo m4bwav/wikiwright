@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-4 · 2026-12-22 · `commands` without `--version` compares a saved list under the version it names (1.7.2)
+- because: T-20261222-4. Without `--version`, a list saved a second ago was called "behind the tool's help", only because its first line names a version.
+- `releasecheck` also reads the version in the root `plugin.json`, which this release had almost left behind.
+- files: scripts/wikiwright.py (`cmd_commands`, `cmd_releasecheck`), ../../tests/test_wikiwright.py, version fields. `--write` without `--version` still writes a page that names no version.
+
 ### C-20261222-3 · 2026-12-22 · `commands` reads the list in a tool's own description and names paths of this computer (1.7.1)
 - because: T-20261222-3. Of the 75 tools named on the wikis of 53 repositories, 42 left commands without a one-line text. Some of them print the texts in their description, and the generated table had empty cells all the same.
 - files: scripts/wikiwright.py (`described`, `help_verbs`, `own_paths`), references/page-sets-cli.md, ../../tests/test_wikiwright.py, version fields.

@@ -114,7 +114,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.7.1"
+VERSION = "1.7.2"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -1742,8 +1742,11 @@ def cmd_commands(a):
     if tree is None:
         print("error: no help from: %s --help" % " ".join(command))
         return 2
-    page, target = command_page(tree, name, a.version or "", command), os.path.join(a.dir, a.page)
+    target = os.path.join(a.dir, a.page)
     old = page_text(target)[1] if os.path.exists(target) else None
+    # Without --version the saved page is compared under the version it names; --write never takes that over.
+    named = None if a.write else re.search(r"`%s` (\S+), printed from the tool's own help" % re.escape(name), old or "")
+    page = command_page(tree, name, a.version or (named[1] if named else ""), command)
     if a.write:
         if old is not None and not is_generated(old):
             print("error: %s is written by hand; choose another name with --page" % a.page)
@@ -2596,6 +2599,8 @@ def cmd_releasecheck(a):
     try:
         found[".claude-plugin/plugin.json version"] = json.loads(
             read_or_empty(os.path.join(root, ".claude-plugin", "plugin.json")) or "{}").get("version")
+        if os.path.exists(os.path.join(root, "plugin.json")):  # the manifest other hosts read
+            found["plugin.json version"] = json.loads(read_or_empty(os.path.join(root, "plugin.json")) or "{}").get("version")
         found["evergreen.json version"] = json.loads(
             read_or_empty(os.path.join(skill, "evergreen.json")) or "{}").get("version")
     except ValueError as e:
