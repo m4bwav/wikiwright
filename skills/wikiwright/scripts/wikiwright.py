@@ -114,7 +114,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.7.0"
+VERSION = "1.7.1"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -1532,6 +1532,26 @@ def help_text(command, verbs, folder):
     return text if r.returncode == 0 else ""
 
 
+def described(text, names):
+    """{command: what it does} from the list a tool's own description holds, one `  tool.py name ARGS   text` per
+    command: the text stands after two spaces, on deeper lines, or both."""
+    found, current, depth = {}, None, 0
+    for line in text.split("\n"):
+        indent = len(line) - len(line.lstrip())
+        m = re.match(r"^\s+(?:(?:python3?|node) )?(?:\S+\.(?:py|mjs|js) )?([A-Za-z][\w:.-]*)(?=\s|$)(.*)$", line)
+        if m and m.group(1) in names and (current is None or indent <= depth):
+            current, depth = (m.group(1), indent) if m.group(1) not in found else (None, 0)
+            if current:  # `name ARGS   text`, `name  ARGS   text` or `name   text`
+                parts = re.split(r"\s{2,}", m.group(2).strip())
+                usage = not re.match(r"\s{2}", m.group(2)) or re.match(r"[<\[{-]|[A-Z][A-Z0-9_.]+(?![\w ]* [a-z])", parts[0])
+                found[current] = " ".join(parts[1:] if usage else parts)
+        elif current and line.strip() and indent > depth + 2:
+            found[current] = (found[current] + " " + line.strip()).strip()
+        else:
+            current, depth = None, 0
+    return found
+
+
 def help_verbs(text):
     """[(command, one-line text)] of a help text: argparse's {a,b} group, or the lines under a "Commands:" header."""
     group = re.search(r"(?<!\S)\{([\w:.,-]+)\}(?= \.\.\.)", " ".join(text.split()))
@@ -1539,7 +1559,7 @@ def help_verbs(text):
     found, inside, current, depth = {}, False, None, None
     for line in text.split("\n"):
         if COMMANDS_HEADER.match(line):
-            inside = bool(names) or not line.lower().startswith("positional")
+            inside = bool(names) == line.lower().startswith("positional")
             current = depth = None
             continue
         if line and not line[0].isspace():
@@ -1553,7 +1573,8 @@ def help_verbs(text):
             found[current] = (m.group(3) or "").strip()
         elif current and indent > (depth or 0) + 2:
             found[current] = (found[current] + " " + line.strip()).strip()
-    return [(n, found.get(n, "")) for n in names] if names else list(found.items())
+    own = described(text, names) if any(not found.get(n) for n in names) else {}
+    return [(n, found.get(n) or own.get(n, "")) for n in names] if names else list(found.items())
 
 
 def help_options(text):
@@ -1702,6 +1723,12 @@ def command_page(tree, name, version, command):
     return "\n".join(lines).rstrip() + "\n"
 
 
+def own_paths(page):
+    """(line number, path) for each absolute path on a generated page: a default that came from this computer."""
+    pattern = re.compile(r"(?<![\w/])(?:[A-Za-z]:[\\/](?=\w)|/(?:home|Users)/\w)[^\s\"'),;]*")
+    return [(n, m.group(0)) for n, line in enumerate(page.split("\n"), 1) for m in pattern.finditer(line)]
+
+
 def cmd_commands(a):
     command = a.command
     if not os.path.isdir(a.dir):
@@ -1724,6 +1751,8 @@ def cmd_commands(a):
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page)
         print("%s: %s" % (a.page, "unchanged" if old == page else "written"))
+        for n, path in own_paths(page):
+            print("%s:%d: warn: a path of this computer: %s" % (a.page, n, path))
         old = page
     errors, texts, seen = 0, {}, 0
     for f in sorted(f for f in os.listdir(a.dir) if f.endswith(".md")):

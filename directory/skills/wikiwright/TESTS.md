@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-3 · 2026-12-22 · unit tests and the released tools of 53 repositories · Windows 11 native, Python 3.14 · 125/125
+- `python tests/test_wikiwright.py`: 125 tests, one new (a list in the description: text on the same line, on deeper lines, after aligned columns, a command with none, and a default that names a home folder).
+- First contact with real tools found two faults the first version of that test did not have: texts of neighbouring commands ran together under a "Commands:" heading, and aligned usage was taken for the text. Both are cases of the test now.
+- No eval suite was run: neither the description nor the workflow changed.
+- led to: C-20261222-3
+
 ### T-20261222-2 · 2026-12-22 · unit tests, planted faults, and every local plugin wiki · Windows 11 native, Python 3.14 · 124/124
 - `python tests/test_wikiwright.py`: 124 tests, 11 of them new. 22 faults planted in `commands` one at a time: each makes at least one test fail, and the unchanged script passes.
 - `commands` over the wikis of 53 repositories with a script on their pages (one repository with an outdated clone left out of the count). The first version reported about ten errors and none was a wrong page: a refusal shown on purpose, "there is no `tool --version`", a command that hands its line to another one, and a maintainer script with a help of its own. The first three are handled now, the last one is left to the marker.
