@@ -2176,6 +2176,183 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(fh.read(), "#!/bin/sh\nexit 0\n")
 
 
+TOOL = '''import argparse, os
+ap = argparse.ArgumentParser(prog="tool.py")
+ap.add_argument("--data", help="where the data lies (default %(default)s)", default=os.path.join(os.path.expanduser("~"), "data"))
+sub = ap.add_subparsers(dest="cmd", required=True)
+n = sub.add_parser("new", help="start a <name> | file")
+n.add_argument("name")
+n.add_argument("--kind", choices=("a", "b"), help="which kind")
+n.add_argument("--force", action="store_true")
+r = sub.add_parser("run", help="run a command of your own")
+r.add_argument("rest", nargs="*")
+g = sub.add_parser("page", description="Work on one page. More text.")
+gs = g.add_subparsers(dest="what")
+x = gs.add_parser("add", help="add a page")
+x.add_argument("--title", metavar="TEXT")
+sub.add_parser("quiet")
+e = sub.add_parser("exec", help="run a command twice")
+e.add_argument("rest", nargs=argparse.REMAINDER)
+ap.parse_args()
+'''
+
+LISTING = '''import sys
+if sys.argv[1:] == ["--help"]:
+    print("""Usage: cli [options] [command]
+
+Options:
+  -h, --help         display help
+
+Commands:
+  build <dir>        build the thing
+  serve [options]    serve it on
+                     a port
+""")
+elif sys.argv[1:] == ["serve", "--help"]:
+    print("Usage: cli serve\\n\\nOptions:\\n  --port <n>   the port\\n")
+elif sys.argv[1:] == ["build", "--help"]:
+    print("Usage: cli build <dir>")
+else:
+    sys.exit(3)
+'''
+
+
+class CommandsTests(unittest.TestCase):
+    """The commands a wiki shows against the help of the tool it describes."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.wiki = os.path.join(self.d, "wiki")
+        os.makedirs(self.wiki)
+        self.tool = os.path.join(self.d, "tool.py")
+        write(self.d, {"tool.py": TOOL})
+        write(self.wiki, GOOD)
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def commands(self, *more, **kw):
+        return run(["commands", self.wiki] + list(more) + ["--", sys.executable, kw.get("tool", self.tool)])
+
+    def page(self, name="Command-List.md"):
+        with open(os.path.join(self.wiki, name), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_what_the_tool_no_longer_has_is_an_error(self):
+        write(self.wiki, {"Getting-Started.md":
+              "Install it.\n\n```sh\npython tool.py old thing\npython tool.py new x --colour red\n```\n\n"
+              "Then `tool.py page drop` and `python scripts/tool.py --verbose new x`.\n"})
+        code, out = self.commands()
+        self.assertEqual(code, 1, out)
+        self.assertIn("Getting-Started.md:4: error: tool.py: no command 'old'", out)
+        self.assertIn("Getting-Started.md:5: error: tool.py: new has no option --colour", out)
+        self.assertIn("Getting-Started.md:8: error: tool.py: no command 'page drop'", out)
+        self.assertIn("the tool itself has no option --verbose", out)
+        self.assertIn("4 errors", out)
+
+    def test_values_placeholders_and_other_programs_are_no_error(self):
+        write(self.wiki, {"Getting-Started.md":
+              "Install it.\n\n```sh\npython tool.py --data quiet-folder new x --kind a --force | grep --count new\n"
+              "python tool.py run x -- other.py --its-own-option\npython tool.py new \\\n  x --kind=b\n"
+              "python tool.py page add --title drop   # not a --comment\ncat tool.py\n```\n\n"
+              "`tool.py <command> --help` and `tool.py {new,run} ...` and `other.py gone --x`.\n"})
+        code, out = self.commands()
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 errors", out)
+        self.assertIn("warn: on no page: 2 of 6 commands: quiet, exec", out)
+        self.assertIn("warn: the help says nothing about 1 of 6 commands: quiet", out)
+
+    def test_what_a_page_shows_on_purpose_is_no_error(self):
+        write(self.wiki, {"Getting-Started.md":
+              "Install it. There is no `tool.py --version`, and `tool.py exec new --anything x` hands its line on.\n\n"
+              "```console\n$ python tool.py publish\ntool.py: error: argument cmd: invalid choice: 'publish'\n```\n\n"
+              "<!-- commands: skip (shows the exit code) -->\n```console\n$ python tool.py publish 2>/dev/null\n```\n\n"
+              "<!-- commands: skip (the old name) -->\nIt was `tool.py start` once.\n"})
+        code, out = self.commands()
+        self.assertEqual(code, 0, out)
+        write(self.wiki, {"Getting-Started.md": "Install it. Use `tool.py --version` and `tool.py start`.\n"})
+        code, out = self.commands()
+        self.assertIn("2 errors", out)
+
+    def test_an_option_after_a_line_break_is_read(self):
+        write(self.wiki, {"Getting-Started.md": "Install it.\n\n```sh\npython tool.py new x \\\n  --gone\n```\n"})
+        code, out = self.commands()
+        self.assertEqual(code, 1, out)
+        self.assertIn("Getting-Started.md:4: error: tool.py: new has no option --gone", out)
+
+    def test_write_saves_every_command_and_nothing_of_this_computer(self):
+        code, out = self.commands("--write", "--version", "2.0.0")
+        self.assertEqual(code, 0, out)
+        page = self.page()
+        self.assertIn("Every command of `tool.py` 2.0.0", page)
+        self.assertIn("| [`new`](#new) | start a &lt;name> " + BACKSLASH + "| file |", page)
+        self.assertIn("| [`page`](#page) | Work on one page. |", page)
+        for heading in ("## new", "## run", "## page", "## page add", "## quiet"):
+            self.assertIn(heading + "\n", page)
+        self.assertIn("--title TEXT", page)
+        self.assertNotIn(os.path.expanduser("~"), page)
+        self.assertIn("~", page)
+        self.assertNotIn("warn: on no page", out)
+        write(self.wiki, {"_Sidebar.md": GOOD["_Sidebar.md"] + "- [Command list](Command-List)\n"})
+        code, out = run(["check", self.wiki, "--max-lines", "3"])
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("Command-List.md:0: warn: long page", out)
+
+    def test_a_saved_page_falls_behind(self):
+        self.commands("--write", "--version", "2.0.0")
+        self.assertEqual(self.commands("--version", "2.0.0")[0], 0)
+        code, out = self.commands("--version", "2.1.0")
+        self.assertEqual(code, 1)
+        self.assertIn("Command-List.md: error: behind the tool's help", out)
+        write(self.d, {"tool.py": TOOL.replace('"quiet"', '"loud"')})
+        self.assertEqual(self.commands("--version", "2.0.0")[0], 1)
+        code, out = self.commands("--write", "--version", "2.0.0")
+        self.assertEqual(code, 0, out)
+        self.assertIn("## loud", self.page())
+
+    def test_a_page_written_by_hand_is_never_replaced(self):
+        code, out = self.commands("--write", "--page", "Getting-Started.md")
+        self.assertEqual(code, 2)
+        self.assertIn("written by hand", out)
+        self.assertEqual(self.page("Getting-Started.md"), GOOD["Getting-Started.md"])
+
+    def test_outputs_leaves_the_saved_page_alone(self):
+        self.commands("--write")
+        write(self.wiki, {"Getting-Started.md": "Install it.\n\nIt prints:\n\n```text\nhello\n```\n"})
+        write(self.d, {"out.txt": "=== a\nhello\n"})
+        code, out = run(["outputs", self.wiki, os.path.join(self.d, "out.txt")])
+        self.assertEqual(code, 0, out)
+        self.assertIn("Command-List.md: skip", out)
+
+    def test_a_tool_that_lists_its_commands(self):
+        cli = os.path.join(self.d, "cli.py")
+        write(self.d, {"cli.py": LISTING})
+        write(self.wiki, {"Getting-Started.md": "Install it.\n\n```sh\ncli serve --port 80\ncli deploy\ncli serve --host x\n```\n"})
+        code, out = self.commands("--name", "cli", tool=cli)
+        self.assertEqual(code, 1, out)
+        self.assertIn("no command 'deploy'", out)
+        self.assertIn("serve has no option --host", out)
+        self.assertIn("2 errors", out)
+        self.commands("--name", "cli", "--write", tool=cli)
+        self.assertIn("| [`serve`](#serve) | serve it on a port |", self.page())
+
+    def test_an_alias_counts_as_the_tool(self):
+        write(self.wiki, {"Getting-Started.md": "Install it. `TW gone`\n"})
+        self.assertEqual(self.commands()[0], 0)
+        code, out = self.commands("--alias", "TW")
+        self.assertEqual(code, 1)
+        self.assertIn("no command 'gone'", out)
+
+    def test_no_help_or_no_command_is_a_usage_error(self):
+        write(self.d, {"broken.py": "raise SystemExit(4)\n"})
+        code, out = self.commands(tool=os.path.join(self.d, "broken.py"))
+        self.assertEqual(code, 2)
+        self.assertIn("no help from", out)
+        code, out = run(["commands", self.wiki])
+        self.assertEqual(code, 2)
+        self.assertIn("after --", out)
+
+
 class DirectoryTests(unittest.TestCase):
     def test_the_directory_copy_is_current(self):
         done = subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "dev", "build_directory.py"), "--check"], stdout=subprocess.PIPE,

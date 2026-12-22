@@ -8,6 +8,14 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 None but the two newest: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
 
+### L-177 · 2026-12-22 · A wiki falls behind by leaving things out, not by showing what is gone (`wikis-fall-behind-by-omission`)
+- Trigger: 44 of the 71 plugin wikis that name a version described an older release than the newest one, by up to 91 releases. A comparison of the pages with the tools' help found no command or option that had gone. 26 tools had commands on no page of their wiki (24 of 31 in one of them), several under the words "every command".
+- Hypothesis: tools add commands and rarely drop them. Update mode compares old examples with new output, so it cannot see what never had an example, and a release made in a hurry skips the wiki.
+- Rule: at a release run `WW commands <wiki dir> --version X -- <command>`; renew the generated list even when the other pages wait. Promise "every command" only on the generated page.
+- Evidence: T-20261222-2; five wikis rewritten by hand that day gave no error in their old state either
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-22
+
 ### L-176 · 2026-12-22 · A pipe in backticks still ends a table cell, and the row loses its end (`pipe-in-code-cuts-the-row`)
 - Trigger: three published wiki pages each showed one row cut short. An options table that names `--rng python|splitmix` lost the second value and the two flags after it, a table of errors lost the end of a message with `||` in it, and a version table lost the end of a command and its link. `check`, the reread and `live` passed all three: the page answers 200, and the source looks right in an editor.
 - Hypothesis: whoever writes the page takes code in backticks as closed to Markdown. GitHub cuts the row into cells before it reads inline code, and it drops the cells past the header's count without a word.

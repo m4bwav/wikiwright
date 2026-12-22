@@ -18,6 +18,14 @@ Subcommands
       Every block a page presents as output, and every //=> value, must
       appear in the verification script's saved output (the fixture's
       http://127.0.0.1:<port> read as https://example.com).
+  commands DIR [--write] [--version X] [--options] -- COMMAND...
+      The commands the pages show against the tool's own help (COMMAND
+      --help, and the same for each of its commands, two levels deep;
+      argparse's layout, or one with a "Commands:" list). An error is a
+      command or option on a page that the tool no longer has; a warning
+      counts what no page names. --write saves the whole help as
+      Command-List.md, one line per command and its options folded away;
+      without it a page saved earlier is an error once the help has moved on.
   snippets DIR PROGRAM...
       Every program-language code block on the pages (C#, F#, JavaScript,
       TypeScript, Python, PowerShell, shell) must appear in the verification
@@ -95,6 +103,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -105,7 +114,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -913,7 +922,7 @@ def cmd_check(a):
             for n, msg in gallery_item_problems(text):
                 err(f, n, msg)
         # Page length (soft rule, L-173 `split-long-pages`): past a few screens, split into sub-pages.
-        if not f.startswith("_") and (nonblank > a.max_lines or media > a.max_examples):
+        if not f.startswith("_") and not is_generated(text) and (nonblank > a.max_lines or media > a.max_examples):
             warn(f, 0, "long page (%d lines, %d images or players): a reader should not scroll more than a few "
                        "screens; split it into category sub-pages with a short index page (thumbnail and one line "
                        "each)" % (nonblank, media))
@@ -1446,6 +1455,9 @@ def cmd_outputs(a):
     checked = missing = skipped = fenced = 0
     for f in pages:
         text = page_text(os.path.join(a.dir, f))[1].replace("\r\n", "\n")
+        if is_generated(text):
+            print("%s: skip: written by `commands` from the tool's help" % f)
+            continue
         fenced += len(re.findall(r"(?m)^\s*```", text)) // 2
         for line, kind, content, scope in scoped_output_blocks(text):
             if kind == "skip":
@@ -1484,6 +1496,262 @@ def cmd_outputs(a):
               "that shows none with <!-- outputs: skip (reason) -->" % fenced)
         return 1
     return 1 if missing else 0
+
+
+# ---------------------------------------------------------------- commands
+
+GENERATED = "<!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->"
+OPTION = re.compile(r"(?<![\w-])--[A-Za-z][\w-]*\w")
+# One option of a help line with its value: --out OUT, --rot {0,1}, --into=FILE.
+OPTION_VALUE = re.compile(r"(?<![\w-])(--?[A-Za-z][\w-]*)(?:[ =](\{[^}]*\}|<[^>]*>|\[[^\]]*\]|[^\s,\[]+))?")
+COMMANDS_HEADER = re.compile(r"^(?:available |sub)?commands:?\s*$|^positional arguments:\s*$", re.I)
+# <!-- commands: skip (reason) --> stands on the line before a block or line that shows, on purpose, what the tool lacks.
+COMMANDS_SKIP = re.compile(r"^<!--\s*commands:\s*skip\b.*-->\s*$")
+REFUSED = re.compile(r"invalid choice|unrecognized arguments|unknown (?:command|option)|no such (?:command|option)", re.I)
+SHELL_STOP = {"|", "||", "&&", ";", "&", ">", ">>", "2>", "2>&1", "<", "--"}
+
+
+def is_generated(text):
+    return text.lstrip().startswith(GENERATED[:23])
+
+
+def script_of(command):
+    """The tool in a command such as `python tools/tool.py`: the last word that is a file."""
+    return ([x for x in command if os.path.isfile(x)] or command)[-1]
+
+
+def help_text(command, verbs, folder):
+    """What `COMMAND VERBS --help` prints, run in an empty folder; '' when it fails or does not answer in 30 s."""
+    env = dict(os.environ, COLUMNS="100", NO_COLOR="1", TERM="dumb", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    try:
+        r = subprocess.run(command + list(verbs) + ["--help"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=30, cwd=folder, env=env)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    text = r.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n").rstrip()
+    return text if r.returncode == 0 else ""
+
+
+def help_verbs(text):
+    """[(command, one-line text)] of a help text: argparse's {a,b} group, or the lines under a "Commands:" header."""
+    group = re.search(r"(?<!\S)\{([\w:.,-]+)\}(?= \.\.\.)", " ".join(text.split()))
+    names = group.group(1).split(",") if group else []
+    found, inside, current, depth = {}, False, None, None
+    for line in text.split("\n"):
+        if COMMANDS_HEADER.match(line):
+            inside = bool(names) or not line.lower().startswith("positional")
+            current = depth = None
+            continue
+        if line and not line[0].isspace():
+            inside = False
+        if not inside or not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip())
+        m = re.match(r"^\s+([A-Za-z][\w:.-]*)((?: [<\[][^\s].*?)?)(?:\s{2,}(\S.*))?$", line)
+        if m and (m.group(1) in names if names else depth in (None, indent)):
+            current, depth = m.group(1), indent
+            found[current] = (m.group(3) or "").strip()
+        elif current and indent > (depth or 0) + 2:
+            found[current] = (found[current] + " " + line.strip()).strip()
+    return [(n, found.get(n, "")) for n in names] if names else list(found.items())
+
+
+def help_options(text):
+    """{option: does it take a value}, from the lines that explain the options."""
+    options = {}
+    for line in text.split("\n"):
+        if re.match(r"^\s+-", line):
+            head = re.split(r"\s{2,}", line.strip())[0]
+            for name, value in OPTION_VALUE.findall(head):
+                options[name] = options.get(name, False) or bool(value)
+    return options
+
+
+def first_sentence(text):
+    """The first sentence of a command's own description: what stands between the usage and the first section."""
+    parts = re.split(r"\n\s*\n", text)
+    for part in parts[1:]:
+        if re.match(r"^[\w ]+:\s*(\n|$)", part):
+            return ""
+        return re.split(r"(?<=[.!?])\s", " ".join(part.split()))[0]
+    return ""
+
+
+def help_tree(command):
+    """{verbs: (help text, one-line text, options)} for the tool, its commands and their commands; None when the
+    tool itself gives no help."""
+    command = [os.path.abspath(x) if os.path.exists(x) else x for x in command]
+    with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecutor(8) as pool:
+        top = help_text(command, (), folder)
+        if not top:
+            return None
+        tree, level = {(): (top, "", help_options(top))}, [((), top)]
+        for _ in range(2):
+            wanted = [(verbs + (name,), line) for verbs, text in level for name, line in help_verbs(text)]
+            texts = list(pool.map(lambda w: help_text(command, w[0], folder), wanted))
+            level = []
+            for (verbs, line), text in zip(wanted, texts):
+                own = "" if text == tree[verbs[:-1]][0] else text  # a tool that prints one help for everything
+                tree[verbs] = (own, line or first_sentence(own), help_options(own))
+                level.append((verbs, own))
+    return tree
+
+
+def passes_on(text):
+    """Does the command hand the rest of its line to another program? argparse shows that as a lone `...`."""
+    usage = " ".join(re.split(r"\n\s*\n", text)[0].split())
+    return bool(re.search(r"(?<!\}) \.\.\.(?= |$)", usage))
+
+
+def page_commands(text, names):
+    """(line, words) of every command line of the tool on a page, in code blocks and in inline code. Left out: what
+    <!-- commands: skip --> marks, a block that shows the tool's refusal, and "there is no `tool --option`"."""
+    spans, lines = [], text.split("\n")
+    marked = {n + 1 for n, line in enumerate(lines, 1) if COMMANDS_SKIP.match(line.strip())}
+    for item in fences(text):
+        if item["start"] in marked or REFUSED.search("\n".join(item["body"])):
+            continue
+        joined, start = "", None
+        for n, line in enumerate(item["body"], item["start"] + 1):
+            start = n if start is None else start
+            if re.search(r"[" + re.escape(BACKSLASH) + r"`^]\s*$", line):
+                joined += line.rstrip()[:-1] + " "
+                continue
+            spans.append((start, joined + line))
+            joined, start = "", None
+    fence = None
+    for n, line in enumerate(lines, 1):
+        m = re.match(r"^\s*(```+|~~~+)", line)
+        if m:
+            fence = None if fence and m.group(1).startswith(fence) else fence or m.group(1)
+        elif not fence and n not in marked:
+            code = re.finditer(r"(\b(?:no|not|without|never) )?`([^`]+)`", line, re.I)
+            spans += [(n, m.group(2)) for m in code if not m.group(1)]
+    for n, line in spans:
+        try:
+            words = shlex.split(line, comments=True)
+        except ValueError:
+            words = line.split()
+        for i, word in enumerate(words):
+            if re.split(r"[\\/]", word)[-1] in names:
+                rest = words[i + 1:]
+                yield n, rest[:next((k for k, w in enumerate(rest) if w in SHELL_STOP), len(rest))]
+                break
+
+
+def compare_command(words, tree):
+    """What a command line on a page says that the tool's help does not know: [message]."""
+    verbs, options, skip, wrong = (), dict(tree[()][2]), False, []
+    for word in words:
+        if verbs and passes_on(tree[verbs][0]):
+            break
+        if skip:
+            skip = False
+        elif word.startswith("-") and len(word) > 1:
+            name = OPTION.match(word)
+            if not name:
+                continue
+            name = name.group(0)
+            known = [o for o in options if o == name] or [o for o in options if o.startswith(name)]
+            if known:
+                skip = options[known[0]] and "=" not in word
+            elif not verbs or tree[verbs][0]:
+                wrong.append("%s has no option %s" % (" ".join(verbs) or "the tool itself", name))
+        elif any(v[:len(verbs)] == verbs and len(v) == len(verbs) + 1 for v in tree):
+            if verbs + (word,) in tree:
+                verbs += (word,)
+                options.update(tree[verbs][2])
+            elif re.match(r"^[a-z][\w-]*$", word):
+                wrong.append("no command '%s'" % " ".join(verbs + (word,)))
+                break
+            else:
+                break  # a placeholder such as <command> or {new,hash}
+    return wrong
+
+
+def md_plain(text):
+    """A line of help as Markdown text: nothing in it may read as markup or end a table cell."""
+    return re.sub(r"([|*_\[\]" + re.escape(BACKSLASH) + r"])", lambda m: BACKSLASH + m.group(1), text).replace("<", "&lt;")
+
+
+def command_page(tree, name, version, command):
+    """The generated page: one line per command, then each command's own help, folded."""
+    paths = [(os.path.dirname(os.path.abspath(script_of(command))), "<scripts>"), (tempfile.gettempdir(), "<temp>"),
+             (os.path.expanduser("~"), "~")]
+
+    def clean(text):
+        for path, short in paths:
+            if len(os.path.normpath(path)) > 3:
+                text = path_pattern(path).sub(lambda m: short, text)
+        return "\n".join(line.rstrip() for line in text.split("\n"))
+
+    verbs = [v for v in tree if v]
+    top = [v for v in verbs if len(v) == 1]
+    lines = [GENERATED, "", "%s `%s`%s, printed from the tool's own help." % (
+        "Every command of" if verbs else "The options of", name, " " + version if version else ""), ""]
+    if top:
+        lines += ["| command | what it does |", "|---|---|"]
+        lines += ["| [`%s`](#%s) | %s |" % (v[0], slug(v[0]), md_plain(clean(tree[v][1]))) for v in top] + [""]
+    if tree[()][2].keys() - {"-h", "--help", "--version"} or not verbs:
+        lines += ["## Options for every command" if verbs else "## Usage", "", "```text", clean(tree[()][0]), "```", ""]
+    for v in verbs:
+        text, line = tree[v][0], md_plain(clean(tree[v][1]))
+        lines += ["## %s" % " ".join(v), ""] + ([line[:1].upper() + line[1:], ""] if line else [])
+        if text:
+            lines += ["<details><summary>Usage and options</summary>", "", "```text", clean(text), "```", "", "</details>", ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def cmd_commands(a):
+    command = a.command
+    if not os.path.isdir(a.dir):
+        print("error: %s is not a directory" % a.dir)
+        return 2
+    if not command:
+        print("error: give the tool's command after --, for example: commands %s -- python path/to/tool.py" % a.dir)
+        return 2
+    name = a.name or os.path.basename(script_of(command))
+    tree = help_tree(command)
+    if tree is None:
+        print("error: no help from: %s --help" % " ".join(command))
+        return 2
+    page, target = command_page(tree, name, a.version or "", command), os.path.join(a.dir, a.page)
+    old = page_text(target)[1] if os.path.exists(target) else None
+    if a.write:
+        if old is not None and not is_generated(old):
+            print("error: %s is written by hand; choose another name with --page" % a.page)
+            return 2
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(page)
+        print("%s: %s" % (a.page, "unchanged" if old == page else "written"))
+        old = page
+    errors, texts, seen = 0, {}, 0
+    for f in sorted(f for f in os.listdir(a.dir) if f.endswith(".md")):
+        text = page_text(os.path.join(a.dir, f))[1].replace("\r\n", "\n")
+        texts[f] = text
+        if is_generated(text):
+            continue
+        for n, words in page_commands(text, {name} | set(a.alias)):
+            seen += 1
+            for message in compare_command(words, tree):
+                errors += 1
+                print("%s:%d: error: %s: %s" % (f, n, name, message))
+    if old is not None and is_generated(old) and old != page:
+        errors += 1
+        print("%s: error: behind the tool's help; run again with --write" % a.page)
+    everything = "\n".join(texts.values())
+    verbs = [v for v in tree if v]
+    unnamed = [" ".join(v) for v in verbs if not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(v[-1]), everything)]
+    options = sorted({o for v in tree for o in tree[v][2] if o.startswith("--") and o != "--help"} - set(OPTION.findall(everything)))
+    silent = [" ".join(v) for v in verbs if not tree[v][1]]
+    if silent:
+        print("warn: the help says nothing about %d of %d commands: %s" % (len(silent), len(verbs), ", ".join(silent)))
+    if unnamed:
+        print("warn: on no page: %d of %d commands: %s" % (len(unnamed), len(verbs), ", ".join(unnamed)))
+    if options:
+        print("warn: on no page: %d of the options%s" % (len(options), ": " + " ".join(options) if a.options else " (--options lists them)"))
+    print("commands: %s, %d commands; %d command lines on the pages, %d errors" % (name, len(verbs), seen, errors))
+    return 1 if errors else 0
 
 
 # ---------------------------------------------------------------- snippets
@@ -2613,6 +2881,21 @@ def main(argv=None):
                    help="the Node major every output ran on (default: read from each output's 'Node vN' line); "
                         "a block after <!-- outputs: node>=22 --> is checked only against outputs in its range")
     o.set_defaults(fn=cmd_outputs)
+    cm = sub.add_parser(
+        "commands", help="the commands the pages show against the tool's own help; --write saves that help as a page",
+        usage="wikiwright.py commands DIR [--write] [--page FILE] [--version X] [--name NAME] [--alias NAME] [--options] "
+              "-- COMMAND...",
+        description="Compare the commands on the pages with what COMMAND --help says, or save that help as a page. "
+                    "Nothing but --help is run.",
+        epilog="example: wikiwright.py commands ../tool.wiki --write --version 1.4.0 -- python scripts/tool.py")
+    cm.add_argument("dir", help="the wiki working copy")
+    cm.add_argument("--write", action="store_true", help="save the help as a page (default name Command-List.md)")
+    cm.add_argument("--page", default="Command-List.md", help="the page --write saves (one per tool)")
+    cm.add_argument("--version", dest="version", help="the version the saved page names")
+    cm.add_argument("--name", help="how the pages call the tool (default: the script's file name)")
+    cm.add_argument("--alias", action="append", default=[], help="another name for it on the pages, such as TW; repeatable")
+    cm.add_argument("--options", action="store_true", help="list the options no page names instead of counting them")
+    cm.set_defaults(fn=cmd_commands)
     sn = sub.add_parser(
         "snippets", help="every code block a page shows is in the verification program",
         description="Every csharp, fsharp, js, ts, python, PowerShell and shell block on the pages must appear in "
@@ -2683,7 +2966,12 @@ def main(argv=None):
     if reconfigure:
         # A cp1252 console cannot print every character an output holds (L-119).
         reconfigure(encoding="utf-8", errors="replace")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    command = []
+    if argv[:1] == ["commands"] and "--" in argv:  # argparse's REMAINDER would swallow the options after DIR
+        argv, command = argv[:argv.index("--")], argv[argv.index("--") + 1:]
     a = ap.parse_args(argv)
+    a.command = command
     return a.fn(a)
 
 

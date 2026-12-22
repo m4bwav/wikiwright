@@ -8,6 +8,14 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-2 · 2026-12-22 · unit tests, planted faults, and every local plugin wiki · Windows 11 native, Python 3.14 · 124/124
+- `python tests/test_wikiwright.py`: 124 tests, 11 of them new. 22 faults planted in `commands` one at a time: each makes at least one test fail, and the unchanged script passes.
+- `commands` over the wikis of 53 repositories with a script on their pages (one repository with an outdated clone left out of the count). The first version reported about ten errors and none was a wrong page: a refusal shown on purpose, "there is no `tool --version`", a command that hands its line to another one, and a maintainer script with a help of its own. The first three are handled now, the last one is left to the marker.
+- The same check on five wikis as they were before they were rewritten by hand: no error, four with commands on no page.
+- `--write` for a tool with 82 commands: 13 s, 81 KB, no path of this computer in it.
+- No eval suite was run: the description did not change, and the action cases have no tool with a command line.
+- led to: C-20261222-2, L-177
+
 ### T-20261222-1 · 2026-12-22 · unit tests, every local wiki, and 32 public wikis against GitHub's renderer · Windows 11 native, Python 3.14 · 113/113
 - `python tests/test_wikiwright.py`: 113 tests, 1 of them new; it fails on 1.5.0's script.
 - Old script against new over 67 local wikis: three get one error each (three real cut rows), and the output for the other 64 is the same.

@@ -36,4 +36,20 @@ A repository that ships a library and its tool takes the union with the Library 
 - **Transcripts on .NET.** The NuGet template has no `term()`: the run wrote one that runs each command through `cmd /d /s /c "... 2>&1"` or `/bin/sh -c "... 2>&1"` on a fresh folder, then prints `$ echo $?` and the exit code, and a second runner with the streams apart to say which stream each line goes to.
 - **Paths.** TrailerClipper's pages showed the Windows run, by the exception above, and the Linux run's differences (the exit code of a crash, the ffmpeg folder) beside it.
 
+## The command list
+
+A page that promises "every command" is wrong after the next release that adds one. On 2026-12-22, 44 of the 71 plugin wikis that name a version were behind their tool, by up to 91 releases. None of them showed a command that was gone. They had missed new ones: 24 of 31 in one wiki, 18 of 82 in another. So the full list comes from the tool, and the pages written by hand hold what the help cannot say: tasks, real output, exit codes.
+
+```
+WW commands <wiki dir> --write --version 1.4.0 -- python scripts/tool.py
+WW commands <wiki dir> --version 1.4.0 -- python scripts/tool.py
+```
+
+- The first line writes `Command-List.md`: a table with one line per command, then the usage and options of each, folded away. Paths of this computer in a default are shortened (`~`, `<temp>`, `<scripts>`). Link it from Home and the sidebar, and name its version in the footer when the other pages describe an older one.
+- The second line is the check at a release. It fails when the saved page is behind the help, and when a page shows a command or an option the tool no longer has.
+- Only `--help` is run, in an empty folder, for the tool and two levels of commands. It reads argparse's layout, and help with a "Commands:" list. A tool with more than one script gets one page each (`--page`).
+- "The help says nothing about ..." names commands without a one-line text. Write that text in the tool (`help=` in argparse), not on the wiki: an agent reads it there too.
+- A page that shows a refused command on purpose passes when the refusal stands in the same block, or in "there is no `tool --x`". Otherwise put `<!-- commands: skip (reason) -->` on the line before.
+- `check` and `outputs` leave the generated page alone.
+
 Related: builds on [page-sets.md](page-sets.md); see also [npm-requests.md](npm-requests.md), [npm-files.md](npm-files.md), [programs-and-media.md](programs-and-media.md).
