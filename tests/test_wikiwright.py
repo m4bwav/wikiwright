@@ -1856,6 +1856,10 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("TESTS run since v0.1.0: T-20260102-1", out)
         self.assertIn("releasecheck 0.2.0: ready to tag", out)
+        write(self.d, {"plugin.json": '{"version": "0.1.0"}'})
+        code, out = run(["releasecheck", "0.2.0", "--root", self.d])
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL plugin.json version: 0.1.0", out)
 
     def test_missing_run_entry_and_field(self):
         plugin_tree(self.d, "0.2.0", changelog_version="0.1.9")
@@ -2301,11 +2305,15 @@ class CommandsTests(unittest.TestCase):
     def test_a_saved_page_falls_behind(self):
         self.commands("--write", "--version", "2.0.0")
         self.assertEqual(self.commands("--version", "2.0.0")[0], 0)
+        self.assertEqual(self.commands()[0], 0)  # no version given: the one on the page is no difference
         code, out = self.commands("--version", "2.1.0")
         self.assertEqual(code, 1)
         self.assertIn("Command-List.md: error: behind the tool's help", out)
         write(self.d, {"tool.py": TOOL.replace('"quiet"', '"loud"')})
         self.assertEqual(self.commands("--version", "2.0.0")[0], 1)
+        self.assertEqual(self.commands()[0], 1)
+        self.commands("--write")
+        self.assertNotIn("2.0.0", self.page())  # a renewal without a version must not keep an old one
         code, out = self.commands("--write", "--version", "2.0.0")
         self.assertEqual(code, 0, out)
         self.assertIn("## loud", self.page())

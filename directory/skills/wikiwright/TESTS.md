@@ -8,6 +8,11 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-4 · 2026-12-22 · example for the wiki · script · 1 fault found, fixed
+- The example for this skill's own wiki: a two-command tool, a page with a wrong option and a command that is gone, then `--write --version 2.4.0`, then the check again without `--version`. The first two did what the page says. The third called the fresh list outdated.
+- After the fix: the check passes without `--version`, still fails when the help changed, and still fails when another version is asked for.
+- led to: C-20261222-4
+
 ### T-20261222-3 · 2026-12-22 · unit tests and the released tools of 53 repositories · Windows 11 native, Python 3.14 · 125/125
 - `python tests/test_wikiwright.py`: 125 tests, one new (a list in the description: text on the same line, on deeper lines, after aligned columns, a command with none, and a default that names a home folder).
 - First contact with real tools found two faults the first version of that test did not have: texts of neighbouring commands ran together under a "Commands:" heading, and aligned usage was taken for the text. Both are cases of the test now.
