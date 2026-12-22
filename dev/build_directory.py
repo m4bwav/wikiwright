@@ -17,7 +17,7 @@ NOTE = """# wikiwright (directory edition)
 
 The skill, its references and Markdown templates only. The helper CLI
 (`scripts/wikiwright.py`), the npm and NuGet verification templates
-(`.mjs`, `.cs`), tests and evals live in the full repository:
+(`.mjs`, `.cs`), tests, evals and the learnings archive are in the full repository:
 https://github.com/m4bwav/wikiwright. Where the skill runs `wikiwright.py` or
 names a `.mjs` or `.cs` template, clone that repository and use it from there;
 the steps, page sets and references work as is.

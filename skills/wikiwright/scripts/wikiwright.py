@@ -85,6 +85,7 @@ Standard library only, Python 3.9+. Exit 0 when clean, 1 on findings,
 """
 
 import argparse
+import concurrent.futures
 import difflib
 import gzip
 import hashlib
@@ -103,7 +104,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -294,6 +295,20 @@ def hook_path(clone):
     return os.path.join(hooks, "pre-push")
 
 
+def lasting_path(path):
+    """path, or the same file in the main clone when path stands in a linked git worktree: a hook keeps the path
+    for months, and a worktree is deleted after its merge."""
+    here = os.path.dirname(os.path.abspath(path))
+    r = run(["git", "-C", here, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"])
+    top, own, common = (r.stdout.splitlines() + ["", "", ""])[:3]
+    if r.returncode == 0 and own != common and os.path.basename(common) == ".git":
+        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(top))
+        main = os.path.join(os.path.dirname(common), rel)
+        if os.path.isfile(main):
+            return main
+    return os.path.abspath(path)
+
+
 def install_hook(clone, full=False):
     """Write a pre-push hook into the wiki clone that runs check, so a push with errors is refused even
     when no agent ran check by hand (L-171 `check-runs-on-push`)."""
@@ -306,12 +321,18 @@ def install_hook(clone, full=False):
         return 1
     os.makedirs(os.path.dirname(path), exist_ok=True)
     py = sys.executable.replace(os.sep, "/")
-    me = os.path.abspath(__file__).replace(os.sep, "/")
+    me = lasting_path(__file__).replace(os.sep, "/")
     mode = "" if full else " --partial"
     lines = [
         "#!/bin/sh",
         HOOK_MARK,
         "# Refuses a push while check finds errors. Skip once: git push --no-verify",
+        'if [ ! -f "%s" ]; then' % me,
+        '  echo "wikiwright: the check script is gone from %s" >&2' % me,
+        '  echo "install the hook again from where it is now: python <...>/wikiwright.py hook ." >&2',
+        '  echo "or remove it: $0" >&2',
+        "  exit 1",
+        "fi",
         '"%s" "%s" check "$(git rev-parse --show-toplevel)"%s || {' % (py, me, mode),
         '  echo "wikiwright: check failed; fix the pages above or push with --no-verify" >&2',
         "  exit 1",
@@ -636,6 +657,28 @@ def same_words_key(text):
 
 
 IMAGE_EMBED = re.compile(r"!\[[^\]]*\]\([^)]+\)|<img\b", re.I)
+IMAGE_TARGET = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)|<img\b[^>]*?\bsrc\s*=\s*[\"']?([^\"'\s>]+)", re.I)
+
+
+def image_targets(line):
+    """The wiki's own files a line embeds, from ![alt](images/x.png) and <img src="x.png">. URLs are left out."""
+    found = [urllib.parse.unquote(a or b).split("#")[0].split("?")[0] for a, b in IMAGE_TARGET.findall(line)]
+    return [t for t in found if t and not re.match(r"^([a-z][a-z0-9+.-]*:|/)", t, re.I)]
+
+
+def exact_file(d, rel):
+    """True when rel is a file under d in this very spelling: a wiki host's paths are case-sensitive, Windows' are not."""
+    here = d
+    for part in rel.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            here = os.path.dirname(here)
+            continue
+        if not os.path.isdir(here) or part not in os.listdir(here):
+            return False
+        here = os.path.join(here, part)
+    return os.path.isfile(here)
 ATTACHMENT_LINE = re.compile(r"^\s*https://github\.com/user-attachments/assets/[\w-]+\s*$")
 AUDIO_EXT = re.compile(r"[^\s()<>\"'\[\]]*\.(?:wav|mp3|ogg|oga|flac|m4a|aac|opus)(?=[\s)\"'#?]|$)", re.I)
 MP4_URL = re.compile(r"[^\s()<>\"'\[\]]*\.(?:mp4|webm|mov)(?=[\s)\"'#?]|$)", re.I)
@@ -797,6 +840,11 @@ def cmd_check(a):
             m = re.match(r"^#{1,6}\s+(.*)$", line)
             if m and is_title_case(m.group(1), proper):
                 warn(f, n, "heading looks like Title Case; use sentence case: " + m.group(1).strip())
+            embedded = image_targets(line)
+            for target in embedded:
+                if not exact_file(d, target):
+                    near = os.path.isfile(os.path.join(d, *target.split("/")))
+                    err(f, n, "image file not found: %s%s" % (target, " (its name differs in case)" if near else ""))
             for text_, target in LINK.findall(line):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("//"):
                     continue
@@ -806,7 +854,8 @@ def cmd_check(a):
                 page, _, anchor = target.partition("#")
                 if re.search(r"\.(png|gif|jpe?g|svg|webp|avif)$", page, re.I):
                     # an image, often the inside of a linked image [![alt](img.gif)](#anchor): a file, not a page
-                    if not os.path.isfile(os.path.join(d, page)):
+                    page = urllib.parse.unquote(page)
+                    if page not in embedded and not exact_file(d, page):
                         err(f, n, "image file not found: %s" % page)
                     continue
                 if not page:
@@ -857,8 +906,8 @@ def cmd_check(a):
 
 # ---------------------------------------------------------------- live
 
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def fetch(url, method="GET"):
+    req = urllib.request.Request(url, headers={"User-Agent": UA}, method=method)
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args, **kwargs):
@@ -1051,6 +1100,37 @@ def live_azure(a, host, repo):
     return 1 if bad else 0
 
 
+def check_images(a, base):
+    """(failures, lines): every image the pages embed is served. github.com answers 302 for a file that is there and
+    for one that is not; only the redirect to the raw file, answering 200, proves it (measured 2026-12-21)."""
+    if getattr(a, "no_images", False):
+        return 0, ["images not checked (--no-images)"]
+    used = {}
+    for f in sorted(os.listdir(a.dir)):
+        if f.endswith(".md"):
+            for line in strip_code(page_text(os.path.join(a.dir, f))[1])[0]:
+                for t in image_targets(line):
+                    used.setdefault(t[2:] if t.startswith("./") else t, f[:-3])
+    if not used:
+        return 0, []
+
+    def served(t):
+        url = "%s/%s" % (base, urllib.request.quote(t))
+        status, loc, _ = fetch(url, "HEAD")
+        if status in (301, 302, 307) and urllib.parse.unquote(loc or "").endswith("/" + t):
+            status, _, _ = fetch(urllib.parse.urljoin(url, loc), "HEAD")
+        return status
+
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        got = dict(zip(used, pool.map(served, used)))
+    lines = ["FAIL image %s: %s (%s)" % (used[t], t, "no such file" if s in (301, 302, 307) else s)
+             for t, s in got.items() if s != 200]
+    broken = len(lines)
+    lines.append("%s images: %d files, %d missing%s" % ("FAIL" if broken else "ok  ", len(used), broken,
+                 " (one pushed in the last minute can still answer 404; run live again)" if broken else ""))
+    return broken, lines
+
+
 def cmd_live(a):
     scheme, host, repo = parse_remote(a.repo)
     if host is None:
@@ -1086,10 +1166,11 @@ def cmd_live(a):
         bodies["Home"] = body  # Home answers 301 to /wiki: the root is its rendered page
     more, lines = render_probes(a, html_text(body))
     broken, anchor_lines = check_anchors(a, "github", bodies, page_url)
-    for line in lines + anchor_lines:
+    gone, image_lines = check_images(a, base)
+    for line in lines + anchor_lines + image_lines:
         print(line)
-    print("live: %d pages, %d failures" % (len(pages), bad + more + broken))
-    return 1 if bad + more + broken else 0
+    print("live: %d pages, %d failures" % (len(pages), bad + more + broken + gone))
+    return 1 if bad + more + broken + gone else 0
 
 
 # ---------------------------------------------------------------- outputs
@@ -1149,7 +1230,8 @@ def is_intro(prose):
         # A short connective between an input and its output: "becomes", "gives", "prints".
         words = re.findall(r"[A-Za-z]+", tail)
         return 0 < len(words) <= 3 and words[-1].lower() in OUT_WORDS and not tail.endswith(".")
-    words = re.findall(r"[A-Za-z]+", tail[:-1])[-6:]
+    last = re.split(r"[.!?][)\"'`*_]*\s+(?=[A-Z`])", tail[:-1])[-1]  # an output word in the sentence before introduces nothing (L-149)
+    words = re.findall(r"[A-Za-z]+", last)[-6:]
     return any(w.lower() in OUT_WORDS for w in words)
 
 
@@ -1391,6 +1473,7 @@ TRAILING_ARROW = re.compile(r"\s*(?://|#)\s?=>.*$")
 # The escapes a JavaScript template literal or a non-raw triple-quoted string puts before \, ` and $.
 TEMPLATE_ESCAPE = re.compile(re.escape(BACKSLASH) + r"([" + re.escape(BACKSLASH) + r"`$])")
 # A one-line "..." or '...' string literal, and the escapes a snippet held in one uses.
+TRIPLE_QUOTE = re.compile(r"""(?:\b[rRbBfFuU]{1,2})?(?:\"{3}|'{3})""")
 STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"|' + r"'((?:[^'\\]|\\.)*)'")
 STRING_ESCAPE = re.compile(re.escape(BACKSLASH) + "(.)")
 ESCAPED = {"n": "\n", "t": "\t", "r": "", "0": ""}
@@ -1440,17 +1523,19 @@ def cmd_snippets(a):
     if not os.path.isdir(a.dir):
         print("error: %s is not a directory" % a.dir)
         return 2
-    programs = []
+    programs, texts = [], []
     for path in a.programs:
         if not os.path.isfile(path):
             print("error: %s is not a file" % path)
             return 2
         text = page_text(path)[1].replace("\r\n", "\n")
         # The program as written (raw strings and here-strings need nothing undone), with
-        # template-literal escapes undone (a page's code inside a JavaScript `...` string), and each
+        # template-literal escapes undone (a page's code inside a JavaScript `...` string), with each
+        # triple quote read as a line break (CODE = """import w puts two things on one line), and each
         # one-line string literal that holds a snippet, unescaped.
-        views = [text, TEMPLATE_ESCAPE.sub(r"\1", text)] + list(string_snippets(text))
+        views = [text, TEMPLATE_ESCAPE.sub(r"\1", text), TRIPLE_QUOTE.sub("\n", text)] + list(string_snippets(text))
         for view in dict.fromkeys(views):
+            texts.append("\n" + "\n".join(b.strip() for b in view.split("\n") if b.strip()) + "\n")
             lines = code_lines(view)
             if lines:
                 programs.append("\n" + "\n".join(lines) + "\n")
@@ -1459,12 +1544,18 @@ def cmd_snippets(a):
         return 2
     known = set("\n".join(programs).split("\n"))
     pages = sorted(f for f in os.listdir(a.dir) if f.endswith(".md") and f not in SPECIAL)
-    checked = missing = skipped = commands = code = 0
-    unread = {}
+    checked = missing = skipped = commands = code = held = 0
+    unread, loose = {}, []
     for f in pages:
         text = page_text(os.path.join(a.dir, f))[1].replace("\r\n", "\n")
         for block in fences(text):
             lang, line = block["lang"], block["start"]
+            if lang in LANGS_DATA and not block["snip"] and not block["directive"] and not is_intro(block["prev"]):
+                data = "\n" + "\n".join(b.strip() for b in block["body"] if b.strip()) + "\n"
+                if any(data in p for p in texts):
+                    held += 1
+                elif not block["adjacent"]:  # the second of a pair is an output, which `outputs` reads
+                    loose.append("%s:%d" % (f, line))
             if lang not in LANGS_PROGRAM:
                 if lang and lang not in LANGS_OUTPUT and lang not in LANGS_DATA and lang not in LANGS_NOT_CODE:
                     unread[lang] = unread.get(lang, 0) + 1
@@ -1499,8 +1590,14 @@ def cmd_snippets(a):
     if unread:
         print("note: blocks in languages snippets does not read: %s"
               % ", ".join("%s %d" % (k, v) for k, v in sorted(unread.items())))
-    print("snippets: %d pages, %d blocks checked, %d missing, %d skipped, %d commands"
-          % (len(pages), checked, missing, skipped, commands))
+    if loose:
+        print("note: %d input data blocks are in no program's text (hold each as text the program writes to disk, or "
+              "mark it <!-- snippets: skip (reason) -->): %s%s"
+              % (len(loose), ", ".join(loose[:8]), " ..." if len(loose) > 8 else ""))
+    if not checked and not code and not unread:
+        print("note: no program code on these pages; for console transcripts the `outputs` count is the check")
+    print("snippets: %d pages, %d blocks checked, %d missing, %d skipped, %d commands%s"
+          % (len(pages), checked, missing, skipped, commands, ", %d data blocks held" % held if held else ""))
     if (code or unread) and not checked and not skipped:
         # L-136 `zero-checked-passes`: pages with code and nothing compared is not a pass. Install
         # commands alone are not code to check.
@@ -2469,6 +2566,8 @@ def main(argv=None):
     lv.add_argument("--kind", choices=KINDS, help="the host's kind, when neither its name nor its API tells")
     lv.add_argument("--no-anchors", action="store_true",
                     help="skip the anchor check (every Page#anchor link's heading id on the rendered page)")
+    lv.add_argument("--no-images", action="store_true",
+                    help="skip the image check (every image a page embeds is served; github.com only)")
     lv.set_defaults(fn=cmd_live)
     o = sub.add_parser("outputs", help="every output a page shows appears in the verify output")
     o.add_argument("dir", help="the wiki working copy (or a folder of draft pages)")
