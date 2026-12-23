@@ -1,8 +1,10 @@
 # Handoff
 
-Updated 2026-12-22. See [INDEX.md](INDEX.md) and [log/](log/README.md).
+Updated 2026-12-23. See [INDEX.md](INDEX.md) and [log/](log/README.md).
 
 ## Current work
+
+1.8.0: SKILL.md is a short guide (under 13,000 bytes, a test checks it); the details of each step are on the reference page the step names, update mode is [updating.md](../skills/wikiwright/references/updating.md). The eval suite was not run after the split, only one planning prompt (T-20261223-1).
 
 1.7.2: `commands` without `--version` accepts a saved list under the version it names, and `releasecheck` reads the root `plugin.json` too. 1.7.1: `commands` also reads the command list in a tool's own description. In 1.7.0: `commands` compares a wiki with the tool's own help and writes the full command list as a page of its own
 (L-177 `wikis-fall-behind-by-omission`, [page-sets-cli.md](../skills/wikiwright/references/page-sets-cli.md)). Before it, 1.6.0: `check` fails a table row that has more cells than the header, because the page drops the rest

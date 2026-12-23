@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261223-1 · 2026-12-23 · SKILL.md is a short guide to the eight steps, the details are on reference pages (1.8.0)
+- because: the file had grown to 28,181 bytes and is loaded whole at every use. Antigravity cuts a loaded skill at 24,000 bytes (https://antigravity.google/docs/skills/, read 2026-12-22): there update mode, which stood at the end, was gone, and an update is the most frequent use.
+- files: SKILL.md, references/verify-examples.md, writing-pages.md, checks.md, updating.md (new), publishing.md, page-sets.md, scripts/wikiwright.py (three help texts), tests/test_wikiwright.py (GuideTests), directory/
+- SKILL.md is 12,711 bytes. Each step keeps its rule, its command and the name of the page to open; the long text moved unchanged, every old line to exactly one place. The core of an update stands in the guide as well: a small model named the update page without opening it (T-20261223-1). Tests keep the size, the links, the flags the pages name and a page for every command.
+
 ### C-20261222-5 · 2026-12-22 · `commands` reads a command group that has a name of its own (1.7.3)
 - because: a tool whose usage ends in `COMMAND ...` (argparse's `metavar` for the group) was read as a tool without commands, so every command line of its wiki counted as an error and the list came out empty.
 - `check` no longer calls a sound file that a sentence only names ("writes mix.wav and truth.json") a broken player. Links, addresses and tags are flagged as before.

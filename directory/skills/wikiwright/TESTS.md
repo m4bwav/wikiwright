@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261223-1 · 2026-12-23 · unit tests, and one planning prompt with the old and the new guide · Windows 11 native, Python 3.14 · 132/132
+- `python tests/test_wikiwright.py`: 132 tests, 5 of them new. Eleven faults planted one at a time (a link, an anchor, an option, a missing help text, 700 bytes more) were caught, once the link test read code fences by line.
+- One prompt, Haiku 4.5, plan only ("version 2.4.0 came out, update the wiki"): the guide of 1.7.3 named `diffout` in 2 of 2 runs, one of them after a new scaffold, which an update does not need. The first draft of the short guide only pointed to the update page: 1 of 1 run named the page, did not open it and missed `diffout`. With the core of an update in the guide itself, 2 of 2 runs named the page and `diffout` and made no new scaffold.
+- The eval suite's action cases were not run.
+- led to: C-20261223-1
+
 ### T-20261222-5 · 2026-12-22 · unit tests and every local wiki, old script against new · Windows 11 native, Python 3.14 · 127/127
 - `python tests/test_wikiwright.py`: 127 tests, 2 of them new; both fail on 1.7.2's script.
 - `check`, old against new, over 79 local wikis: the output differs for one, where a generated command list says "mix.wav and truth.json" in a sentence.
