@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-5 · 2026-12-22 · `commands` reads a command group that has a name of its own (1.7.3)
+- because: a tool whose usage ends in `COMMAND ...` (argparse's `metavar` for the group) was read as a tool without commands, so every command line of its wiki counted as an error and the list came out empty.
+- `check` no longer calls a sound file that a sentence only names ("writes mix.wav and truth.json") a broken player. Links, addresses and tags are flagged as before.
+- files: scripts/wikiwright.py (`under_placeholder`, `help_verbs`, `passes_on`, `audio_problems`), ../../tests/test_wikiwright.py, version fields.
+
 ### C-20261222-4 · 2026-12-22 · `commands` without `--version` compares a saved list under the version it names (1.7.2)
 - because: T-20261222-4. Without `--version`, a list saved a second ago was called "behind the tool's help", only because its first line names a version.
 - `releasecheck` also reads the version in the root `plugin.json`, which this release had almost left behind.
