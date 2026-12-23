@@ -226,7 +226,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
   - LEARNINGS.md: 228 lines and 38,838 bytes, now 194 lines and 36,251 bytes. Entries 37 (9 active, 28 promoted), now 32 (8 active, 24 promoted); `counts.learnings` 36 (one behind) to 32.
   - LEARNINGS-ARCHIVE.md: 588 lines and 97,826 bytes, now 676 lines and 110,306 bytes.
   - Backslashes: 1 and 11 before, 0 and 12 after (L-142's Trigger, which quotes an escaped check mark, moved to the archive byte for byte); 12 in total both times. CR bytes: 0 in both files before and after.
-- Checks: every ID and code name of the 37 entries resolves in LEARNINGS.md or the archive, each merged ID in its survivor's "Merges" list and in the archive's merged list; every L- citation in the repository resolves (the two exceptions predate this change: TESTS.md T-20260929-3's deliberate renumbering note and the log's package-modernize L-025). `python tests/test_wikiwright.py` passes. No version bump.
+- Checks: every ID and code name of the 37 entries resolves in LEARNINGS.md or the archive, each merged ID in its survivor's "Merges" list and in the archive's merged list; every L- citation in the repository resolves (the two exceptions predate this change: TESTS.md T-20260929-3's deliberate renumbering note and the log's package-modernize:L-025). `python tests/test_wikiwright.py` passes. No version bump.
 
 ### C-20261001-1 · 2026-10-01 · References split by package kind (`references-by-kind`)
 - because: ai-docs/HANDOFF.md open work item 1; the eighth run's measurement (about 60% of npm.md and page-sets.md, 43 KB read, did not apply to an npm library without requests or files); C-20260930-10
@@ -524,7 +524,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
   - Eval runs wrote L-115 (a `fetch` wrapper that routes by header), updates to L-021, L-106 and L-107, a line in references/npm.md and a stray `package.json`; reviewed: kept, the Deno line narrowed, the `package.json` deleted.
 
 ### C-20260928-5 · 2026-09-28 · The hand-over paragraph shared with package-modernize (`pm-handover`)
-- because: user request (the JsonPrettyPrinter retrofit kickoff: make Phase 7 and wikiwright say the same thing); package-modernize C-20260928-7
+- because: user request (the JsonPrettyPrinter retrofit kickoff: make Phase 7 and wikiwright say the same thing); package-modernize:C-20260928-7
 - files: SKILL.md (new section "Hand-over with package-modernize", before Update mode)
 - The paragraph is word for word the one in package-modernize's SKILL.md: when a run reaches the wiki (after the registry verification, or against the latest published version in a retrofit without a release), adoption of a hand-written wiki before its update, and where Versions and upgrading takes its evidence (npm `test/golden/`, NuGet `tests/Golden/` and `tests/Golden/upgrade/`). Documentation only; no release.
 
