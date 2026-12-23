@@ -4,6 +4,7 @@ Run from the repository root: python tests/test_wikiwright.py
 The network subcommands (preflight, live) run here against a local stand-in host (FakeHost) and in the eval suite.
 """
 
+import argparse
 import contextlib
 import importlib.util
 import io
@@ -2428,6 +2429,84 @@ ap.parse_args()
         code, out = run(["commands", self.wiki])
         self.assertEqual(code, 2)
         self.assertIn("after --", out)
+
+
+def parsers():
+    """Every subcommand's parser and help line, caught while main() builds them."""
+    found, add = {}, argparse._SubParsersAction.add_parser
+
+    def catch(self, name, **kw):
+        found[name] = (add(self, name, **kw), kw.get("help"))
+        return found[name][0]
+
+    argparse._SubParsersAction.add_parser = catch
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                wikiwright.main(["--help"])
+            except SystemExit:
+                pass
+    finally:
+        argparse._SubParsersAction.add_parser = add
+    return found
+
+
+class GuideTests(unittest.TestCase):
+    """SKILL.md is a short guide; what a step needs in detail is on the reference page the step names."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.skill = os.path.join(HERE, "..", "skills", "wikiwright")
+        cls.pages = {}
+        for folder in ("", "references"):
+            for name in sorted(os.listdir(os.path.join(cls.skill, folder))):
+                if name.endswith(".md") and (folder or name == "SKILL.md"):
+                    with open(os.path.join(cls.skill, folder, name), encoding="utf-8") as fh:
+                        cls.pages["/".join(x for x in (folder, name) if x)] = fh.read()
+        cls.commands = parsers()
+
+    def test_the_guide_stays_short(self):
+        """It is loaded whole at every use; at 28 KB one agent cut off update mode, which stood at its end."""
+        self.assertLess(len(self.pages["SKILL.md"].encode("utf-8")), 13000)
+
+    def test_every_page_is_named_by_the_guide(self):
+        named = set(re.findall(r"\(references/([a-z-]+\.md)[)#]", self.pages["SKILL.md"]))
+        second = set(re.findall(r"\]\(([a-z-]+\.md)[)#]", "".join(t.split("Related:")[0] for n, t in self.pages.items() if n != "SKILL.md")))
+        pages = {n.split("/")[1] for n in self.pages if "/" in n}
+        self.assertEqual(set(), pages - named - second)
+
+    def test_every_command_is_explained_and_has_help_texts(self):
+        text = "\n".join(self.pages.values())
+        for name, (parser, line) in self.commands.items():
+            if name in ("cachecheck", "releasecheck"):  # for the maintainer of this skill
+                continue
+            with self.subTest(command=name):
+                self.assertTrue(line)
+                self.assertEqual([], [a.dest for a in parser._actions if a.help is None])
+                self.assertRegex(text, r"(WW|wikiwright\.py) %s\b" % name)
+
+    def test_flags_the_pages_name_exist(self):
+        for page, text in self.pages.items():
+            for name, rest in re.findall(r"(?:WW|wikiwright\.py) ([a-z]+)([^`\n]*)", text):
+                if name not in self.commands:
+                    continue
+                known = self.commands[name][0]._option_string_actions
+                with self.subTest(page=page, command=(name + rest)[:80]):
+                    self.assertEqual([], [f for f in re.findall(r"(?<![\w-])--[a-z][a-z-]*", rest.split(" -- ")[0]) if f not in known])
+
+    def test_links_lead_somewhere(self):
+        for page, text in self.pages.items():
+            text = re.sub(r"(?ms)^```.*?^```|`[^`\n]*`", "", text)  # a fence starts its line; SKILL.md also names one inside a sentence
+            for target in re.findall(r"\]\((?!https?:)([^)\s]+)\)", text):
+                name, _, anchor = target.partition("#")
+                path = os.path.normpath(os.path.join(self.skill, os.path.dirname(page), name)) if name else os.path.join(self.skill, page)
+                if target.isupper():  # a placeholder such as REGISTRY_URL
+                    continue
+                with self.subTest(page=page, link=target):
+                    self.assertTrue(os.path.exists(path))
+                    if anchor:
+                        with open(path, encoding="utf-8") as fh:
+                            self.assertIn(anchor, [wikiwright.slug(h) for h in re.findall(r"(?m)^#+ (.+)$", fh.read())])
 
 
 class DirectoryTests(unittest.TestCase):

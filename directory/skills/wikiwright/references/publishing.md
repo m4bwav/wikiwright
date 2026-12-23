@@ -13,7 +13,7 @@ Every GitHub repository with the wiki feature on can have a second repository at
 | STATE | Meaning | What to do |
 |---|---|---|
 | `feature-off` | `hasWikiEnabled` is false | Rerun with `--enable` (it runs `gh repo edit OWNER/REPO --enable-wiki` and re-checks for 60 seconds). Private repositories on a free plan cannot have a wiki. |
-| `no-wiki-repo` | The feature is on, but `git ls-remote` finds no repository | Save a first page at `https://github.com/OWNER/REPO/wiki/_new` with a browser tool in the maintainer's signed-in browser, then run preflight again (SKILL.md Step 1, L-170 `browser-first-page`). Nothing else can create it. Without such a tool, or at a sign-in, ask the maintainer for that click in the first message, and survey, verify and write the pages while waiting. |
+| `no-wiki-repo` | The feature is on, but `git ls-remote` finds no repository | Save a first page at `https://github.com/OWNER/REPO/wiki/_new` with a browser tool in the maintainer's signed-in browser, then run preflight again ([below](#before-any-writing-preflight), L-170 `browser-first-page`). Nothing else can create it. Without such a tool, or at a sign-in, ask the maintainer for that click in the first message, and survey, verify and write the pages while waiting. |
 | `placeholder` | One commit with only a short `Home.md` (GitHub's "Welcome to the REPO wiki!") | Clone, write the pages over it, commit and `git push`: the placeholder is an ancestor, so the push fast-forwards (get-title-at-url, 2026-09-28). A working copy started with `git init` instead needs `--force-with-lease`, which is fine while the only content is the placeholder. |
 | `has-pages` | Real content exists | Read every page first. Update in place; never force-push, never delete a page without the maintainer's OK. |
 | `archived` | The repository is archived | Stop and ask. |
@@ -29,11 +29,39 @@ What happened in the four runs:
 
 **Switching the feature on does not create the wiki repository** (checked 2026-09-28). "Initial Home page" is the web UI's default message for the first save, so get-title-at-url's placeholder was a click too. Preflight still re-checks for 60 seconds after enabling, which costs a minute and would notice if GitHub ever changed this.
 
+## Before any writing: preflight
+
+`<clone>.wiki` is a sibling of the repository's clone (`D:\code\widget` gets `D:\code\widget.wiki`). OWNER/REPO may also be a remote URL or the clone's path. Run it even for a draft of one page, and even when the overlay lists the wiki as owed or done: the list is a record, ls-remote is the state (L-109 `record-is-not-state`).
+
+The states and what each needs are in the table above. The one that needs a person: `no-wiki-repo`. GitHub creates the wiki repository only when someone saves a first page in the web UI; switching the feature on does not create it (tested 2026-09-28: still missing 61 seconds after `--enable`, present 11 seconds after the maintainer's save), and no API can. Make that first page yourself with browser automation, never by asking, when a browser tool is available (Claude in Chrome, the built-in browser or computer use, in the maintainer's signed-in browser): open `https://github.com/OWNER/REPO/wiki/_new`, save a page titled `Home` with a one-line body, and run preflight again; the pushed pages replace it (L-170 `browser-first-page`). Ask the maintainer for the click only when no browser tool is available or the page asks for a sign-in; then ask **in your first message**, give the `/wiki/_new` URL, and carry on with Steps 2 to 6; run preflight again before Step 7.
+
+`has-pages` means someone wrote pages already: read them all and update in place.
+
+Gitea, Forgejo, GitLab and Azure DevOps remotes get their own preflight (measured 2026-09-29 without an account; no real wiki published there yet): on Gitea and Forgejo a push cannot create the wiki, so `--seed` with `WIKIWRIGHT_TOKEN` or the maintainer's first page does; on GitLab the first push does. Read [references/hosts.md](hosts.md) before writing, pass `--host KIND` to `check`, and tell the user what is still unverified there.
+
 ## The working copy
 
 Clone the wiki as a sibling of the repository's clone, named `<clone>.wiki`, so it stays outside the repository and next to it: `D:\code\widget` gets `D:\code\widget.wiki`. It is its own git repository with remote `origin` pointing at the `.wiki.git` URL. The repository's `ai-docs` note names its path. On Windows keep that path short: a clone into a folder about 200 characters deep failed with "Filename too long", one at 150 worked, and at that depth a .NET Framework test run still failed to load its assembly (L-016 `scratchpad-path-too-long`, 2026-09-28 and 29).
 
 ## Push and check
+
+Run preflight again if it was `no-wiki-repo`. A clone made by preflight carries a pre-push hook that runs `check --partial` and refuses the push on errors; for a wiki cloned another way run `WW hook <wiki dir>` once, and again if the hook says its script is gone (L-171 `check-runs-on-push`).
+
+Never bypass it with `--no-verify` to get a failing page out. In the wiki working copy: commit (message names the version and the pages), then `git push`.
+
+Pages committed on top of the cloned placeholder make a plain fast-forward; `git push --force-with-lease origin master` is needed only when the working copy was started with `git init` instead of a clone (L-010 `placeholder-fast-forward`).
+
+Wiki repositories use `master`.
+
+Then `WW live OWNER/REPO <wiki dir>`. Every page must answer 200 (Home 301 to `/wiki`), and the sidebar and footer must render on the root.
+
+Every `Page#anchor` link must find its heading's id on the rendered page: a slug right on one host can be wrong on another (L-135 `forgejo-slug-punctuation`; `--no-anchors` skips it).
+
+Every picture a page embeds must be served (`--no-images` skips it).
+
+Rerun once after a few seconds before calling a failure.
+
+In full:
 
 1. `python scripts/wikiwright.py check <wiki dir> --version X` exits 0.
 2. The everwrite checker, when installed, reports 0 strong: `python <everwrite>/scripts/tells.py <wiki dir>/*.md`.

@@ -120,9 +120,9 @@
   ],
   "counts": {
     "learnings": 39,
-    "changes": 42,
+    "changes": 43,
     "research": 9,
-    "tests": 15
+    "tests": 16
   },
   "consolidate_every": 25,
   "tests": {
@@ -139,5 +139,5 @@
     },
     "research_after_days": null
   },
-  "version": "1.7.3"
+  "version": "1.8.0"
 }

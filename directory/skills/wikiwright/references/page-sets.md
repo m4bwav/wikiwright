@@ -36,6 +36,18 @@ Beside this page, read only what the package needs:
 - [programs-and-media.md](programs-and-media.md): the package runs an external program, or its output is media or other binary files
 - [time-and-state.md](time-and-state.md): output depends on time, or on state that outlives a call (a cache, a static, a container)
 
+## Which set
+
+Pick the set for the repository's kind from [references/page-sets.md](page-sets.md): a library (with or without a command line: a CLI adds Commands), a library whose output is seeded or deterministic (adds a reproducibility page), a command-line tool, or something no registry carries, such as a plugin of agent skills ([references/plugin-cli.md](plugin-cli.md): its page set, what counts as published, and how to verify it).
+
+Add [references/page-sets-cli.md](page-sets-cli.md) for a command line, a command-line tool or files on disk, and [references/page-sets-seeded.md](page-sets-seeded.md) for seeded output. A repository that ships a library and its tool takes both sets in union, with the two-package footer and sidebar in page-sets.md.
+
+Name the behaviour page after what the package does (`Output-Format`, `How-Titles-Are-Chosen`). Add a performance or data-source page only when there is a benchmark or embedded data to describe.
+
+An application or a monorepo has no tested set yet: say so, use the fallback there and record the lessons.
+
+On another host the set stays; its navigation files and names change ([references/hosts.md](hosts.md), "Page sets on these hosts").
+
 ## Why a wiki beside the README
 
 Verification transcripts may use `=== label ===` section markers; the closing `===` is optional, so

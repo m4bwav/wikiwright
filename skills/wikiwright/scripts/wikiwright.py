@@ -114,7 +114,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.7.3"
+VERSION = "1.8.0"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -2913,7 +2913,7 @@ def main(argv=None):
     c.add_argument("--max-lines", type=int, default=250, help="warn past this many non-blank lines (default 250)")
     c.add_argument("--max-examples", type=int, default=15,
                    help="warn past this many images or players on one page (default 15)")
-    c.add_argument("dir")
+    c.add_argument("dir", help="the wiki's working copy")
     c.add_argument("--version", dest="version", help="the package version the footer must name")
     c.add_argument("--partial", action="store_true",
                    help="a draft of some pages: no sidebar or footer required")
@@ -2921,7 +2921,7 @@ def main(argv=None):
                    help="the host's rules: navigation files, wikilinks, anchors, file names (default github)")
     c.set_defaults(fn=cmd_check)
     hk = sub.add_parser("hook", help="install a pre-push hook in a wiki clone that runs check")
-    hk.add_argument("dir")
+    hk.add_argument("dir", help="the wiki's working copy")
     hk.add_argument("--full", action="store_true", help="run the full check (sidebar, footer), not --partial")
     hk.add_argument("--remove", action="store_true", help="remove our hook")
     hk.set_defaults(fn=cmd_hook)
@@ -2969,7 +2969,7 @@ def main(argv=None):
     sn.add_argument("programs", nargs="+", help="the verification program (one or more files)")
     sn.set_defaults(fn=cmd_snippets)
     u = sub.add_parser("unbs", help="replace <BS> placeholders with backslashes")
-    u.add_argument("files", nargs="+")
+    u.add_argument("files", nargs="+", help="pages to rewrite in place")
     u.set_defaults(fn=cmd_unbs)
     d = sub.add_parser("diffout", help="compare two runs of a verification script, section by section")
     d.add_argument("old", help="the saved output (the repository's *-wiki-verify.out.txt)")
