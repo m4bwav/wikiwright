@@ -96,6 +96,12 @@ class CheckTests(unittest.TestCase):
         self.assertIn("<audio>/<video> tag", out)
         self.assertEqual(out.count("Home.md:9:"), 0, out)  # the attachment URL line passes
 
+    def test_a_sentence_that_names_a_sound_file_is_no_link(self):
+        write(self.d, {"Home.md": "Intro.\n\nLay one-shots over a bed: mix.wav and truth.json\n\n[Listen](beat.wav)\n"})
+        out = run(["check", self.d])[1]
+        self.assertNotIn("mix.wav", out)
+        self.assertIn("audio file link beat.wav", out)
+
     def test_gallery_items_need_description_and_recipe(self):
         os.makedirs(os.path.join(self.d, "images"))
         open(os.path.join(self.d, "images", "a.png"), "wb").close()
@@ -2343,6 +2349,26 @@ class CommandsTests(unittest.TestCase):
         self.assertIn("2 errors", out)
         self.commands("--name", "cli", "--write", tool=cli)
         self.assertIn("| [`serve`](#serve) | serve it on a port |", self.page())
+
+    def test_a_named_command_group(self):
+        write(self.d, {"named.py": """import argparse
+ap = argparse.ArgumentParser(prog="named.py")
+sub = ap.add_subparsers(dest="cmd", metavar="COMMAND")
+a = sub.add_parser("draw", help="draw a card from the deck, and a very long line that wraps to the next one for sure")
+a.add_argument("--count", type=int)
+sub.add_parser("shuffle", help="shuffle")
+r = sub.add_parser("run", help="hand over the rest")
+r.add_argument("rest", nargs=argparse.REMAINDER)
+ap.parse_args()
+"""})
+        write(self.wiki, {"Getting-Started.md":
+              "Install it.\n\n```sh\npython named.py draw --count 2\npython named.py draw --size 2\npython named.py run x --anything\n```\n"})
+        out = self.commands("--write", tool=os.path.join(self.d, "named.py"))[1]
+        self.assertIn("named.py, 3 commands", out)
+        self.assertIn("draw has no option --size", out)
+        self.assertNotIn("--anything", out)
+        self.assertNotIn("no option --count", out)
+        self.assertIn("draw a card from the deck, and a very long line that wraps to the next one for sure", self.page())
 
     def test_the_list_in_the_tools_description_explains_its_commands(self):
         write(self.d, {"told.py": """import argparse

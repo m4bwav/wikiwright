@@ -114,7 +114,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = "1.7.2"
+VERSION = "1.7.3"
 BS = "<BS>"
 BACKSLASH = chr(92)
 SPECIAL = ("_Sidebar.md", "_Footer.md", "_Header.md", "_sidebar.md")
@@ -702,6 +702,9 @@ def audio_problems(line):
         out.append("<audio>/<video> tag: GitHub strips it; upload an MP4 as a user attachment and put its "
                    "https://github.com/user-attachments/assets/<uuid> URL alone on a line")
     for m in AUDIO_EXT.finditer(line):
+        before = line[:m.start()]
+        if "/" not in m.group(0) and not re.search(r"""(?:\]\(|<|(?:src|href)=["']?)$""", before):
+            continue  # a sentence that names a file, such as "writes mix.wav and truth.json"
         out.append("audio file link %s: the wiki shows no player (raw files serve octet-stream); ship an "
                    "H.264+AAC MP4 whose video highlights each part as it plays, as a user attachment" % m.group(0))
     for m in MP4_URL.finditer(line):
@@ -1552,8 +1555,34 @@ def described(text, names):
     return found
 
 
+def under_placeholder(text):
+    """[(command, one-line text)] when the usage ends in a name for the group ("tool.py [-h] COMMAND ..."): the lines
+    one step deeper than that name. argparse prints this for add_subparsers(metavar="COMMAND")."""
+    usage = " ".join(re.split(r"\n\s*\n", text)[0].split())
+    group = re.search(r"(?<!\S)(<?[A-Za-z][\w-]*>?) \.\.\.$", usage)
+    head = group and re.search(r"(?m)^( +)%s(?:  .*)?$" % re.escape(group.group(1)), text)
+    if not head:
+        return []
+    found, step = [], None
+    for line in text[head.end():].split("\n")[1:]:
+        indent = len(line) - len(line.lstrip())
+        if not line.strip() or indent <= len(head.group(1)):
+            break
+        m = re.match(r"^\s+([A-Za-z][\w:.-]*)(?:\s{2,}(\S.*))?$", line)
+        if m and step in (None, indent):
+            step = indent
+            found.append([m.group(1), (m.group(2) or "").strip()])
+        elif found and indent > step:
+            found[-1][1] = (found[-1][1] + " " + line.strip()).strip()
+    return [tuple(x) for x in found]
+
+
 def help_verbs(text):
-    """[(command, one-line text)] of a help text: argparse's {a,b} group, or the lines under a "Commands:" header."""
+    """[(command, one-line text)] of a help text: argparse's {a,b} group or its named group, or the lines under a
+    "Commands:" header."""
+    named = under_placeholder(text)
+    if named:
+        return named
     group = re.search(r"(?<!\S)\{([\w:.,-]+)\}(?= \.\.\.)", " ".join(text.split()))
     names = group.group(1).split(",") if group else []
     found, inside, current, depth = {}, False, None, None
@@ -1621,7 +1650,7 @@ def help_tree(command):
 def passes_on(text):
     """Does the command hand the rest of its line to another program? argparse shows that as a lone `...`."""
     usage = " ".join(re.split(r"\n\s*\n", text)[0].split())
-    return bool(re.search(r"(?<!\}) \.\.\.(?= |$)", usage))
+    return bool(re.search(r"(?<!\}) \.\.\.(?= |$)", usage)) and not under_placeholder(text)
 
 
 def page_commands(text, names):

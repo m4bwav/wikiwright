@@ -8,6 +8,13 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-5 · 2026-12-22 · unit tests and every local wiki, old script against new · Windows 11 native, Python 3.14 · 127/127
+- `python tests/test_wikiwright.py`: 127 tests, 2 of them new; both fail on 1.7.2's script.
+- `check`, old against new, over 79 local wikis: the output differs for one, where a generated command list says "mix.wav and truth.json" in a sentence.
+- `commands` on a tool with 177 commands under the name `COMMAND`: 0 commands before, 177 now, and the 5 false errors on its getting-started page are gone.
+- No eval suite was run: neither the description nor the workflow changed.
+- led to: C-20261222-5
+
 ### T-20261222-4 · 2026-12-22 · example for the wiki · script · 1 fault found, fixed
 - The example for this skill's own wiki: a two-command tool, a page with a wrong option and a command that is gone, then `--write --version 2.4.0`, then the check again without `--version`. The first two did what the page says. The third called the fresh list outdated.
 - After the fix: the check passes without `--version`, still fails when the help changed, and still fails when another version is asked for.
