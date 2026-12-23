@@ -141,7 +141,7 @@
     },
     {
       "id": "outcome-1",
-      "kind": "outcome",
+      "kind": "outcome", "holdout": true,
       "prompt": "(runs inside action-1) the drafted Home page",
       "files": [],
       "expectations": [
