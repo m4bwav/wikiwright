@@ -299,6 +299,28 @@ class OutputsTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("1 missing", out)
 
+    def test_data_blocks_not_read_are_named(self):
+        # L-178: a json block after a sentence of prose was passed by in silence, so a wrong value on it went unseen.
+        d = tempfile.mkdtemp()
+        try:
+            shown = "```sh\ntool roll\n```\n\n```text\n{\"roll\": 2}\n```\n"
+            prose = "\nA bad size stops with exit code 1 and writes nothing at all:\n\n%s```json\n{\"roll\": 999}\n```\n"
+            saved = os.path.join(d, "run.out.txt")
+            with open(saved, "w", encoding="utf-8") as fh:
+                fh.write('{"roll": 2}\n')
+            write(d, {"Home.md": shown + prose % ""})
+            code, out = run(["outputs", d, saved])
+            self.assertEqual(code, 0, out)
+            self.assertIn("Home.md: note: 1 data block(s) not read as output, at line 11", out)
+            write(d, {"Home.md": shown + prose % "<!-- outputs: check -->\n"})
+            code, out = run(["outputs", d, saved])
+            self.assertEqual(code, 1, out)
+            self.assertNotIn("note:", out)
+            write(d, {"Home.md": shown + prose % "<!-- outputs: skip (an example) -->\n"})
+            self.assertNotIn("note:", run(["outputs", d, saved])[1])
+        finally:
+            shutil.rmtree(d)
+
     def test_nothing_recognised_is_not_a_pass(self):
         # L-136: an untagged output fence after a lead line whose intro word is far from the colon is not read, and
         # "0 checked, 0 missing" used to exit 0.
