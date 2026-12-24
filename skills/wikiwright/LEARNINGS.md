@@ -8,6 +8,14 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 None but the two newest: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
 
+### L-178 · 2026-12-24 · `outputs` passed by data blocks in silence, so "0 missing" covered part of a page (`unread-blocks-named`)
+- Trigger: a page with five `json` output blocks read "1 outputs checked, 0 missing, 1 skipped". Three blocks stood after a sentence that did not introduce output in the words the reader knows. A script written on the spot compared them by hand.
+- Hypothesis: L-136 caught only the page where nothing at all was read; a page read in part looked like a pass.
+- Rule: read the count against the number of output blocks on the page. `outputs` now names the data blocks it did not read; put `<!-- outputs: check -->` before each one that is output.
+- Evidence: the pixelwright wiki's Aseprite page: 3 blocks named, all read once marked; test_data_blocks_not_read_are_named
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-24
+
 ### L-177 · 2026-12-22 · A wiki falls behind by leaving things out, not by showing what is gone (`wikis-fall-behind-by-omission`)
 - Trigger: 44 of the 71 plugin wikis that name a version described an older release than the newest one, by up to 91 releases. A comparison of the pages with the tools' help found no command or option that had gone. 26 tools had commands on no page of their wiki (24 of 31 in one of them), several under the words "every command".
 - Hypothesis: tools add commands and rarely drop them. Update mode compares old examples with new output, so it cannot see what never had an example, and a release made in a hurry skips the wiki.

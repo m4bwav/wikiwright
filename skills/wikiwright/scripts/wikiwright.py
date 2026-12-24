@@ -1436,6 +1436,22 @@ def in_scope(scope, major):
     return {">=": major >= n, "<=": major <= n, "=": major == n, "<": major < n, ">": major > n}[op]
 
 
+def unread_data_blocks(text):
+    """Start lines of data blocks (json, csv...) that no rule took as output and that are not the input of a pair:
+    `outputs` passes them by, so their values are unproven."""
+    items, seen = fences(text), [found[0] for found in scoped_output_blocks(text)]
+    lines = []
+    for k, f in enumerate(items):
+        if f["lang"] not in LANGS_DATA or f["directive"] == "skip":
+            continue
+        if any(f["start"] <= n <= f["start"] + len(f["body"]) for n in seen):
+            continue
+        if k + 1 < len(items) and pairs(f, items[k + 1]) and items[k + 1]["start"] in seen:
+            continue
+        lines.append(f["start"])
+    return lines
+
+
 def cmd_outputs(a):
     if not os.path.isdir(a.dir):
         print("error: %s is not a directory" % a.dir)
@@ -1462,6 +1478,10 @@ def cmd_outputs(a):
             print("%s: skip: written by `commands` from the tool's help" % f)
             continue
         fenced += len(re.findall(r"(?m)^\s*```", text)) // 2
+        unread = unread_data_blocks(text)
+        if unread:
+            print("%s: note: %d data block(s) not read as output, at line %s; put <!-- outputs: check --> before each "
+                  "one that is" % (f, len(unread), ", ".join(map(str, unread))))
         for line, kind, content, scope in scoped_output_blocks(text):
             if kind == "skip":
                 skipped += 1

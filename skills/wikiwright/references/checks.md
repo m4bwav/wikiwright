@@ -14,7 +14,7 @@ Contents: [check](#check) · [commands](#commands) · [outputs](#outputs) · [sn
 
 ## outputs
 
-`outputs` must exit 0: every block a page presents as output, and every `//=>` value, must be in the saved output; tag output fences `text`, since pages with code blocks and no output it recognises fail (L-136 `zero-checked-passes`). Give it the oldest Node's output too; a block true on some Node lines only gets `<!-- outputs: node>=22 -->` before it. How it tells output from input, and its other markers (`skip`, `check`), are in [references/page-sets.md](page-sets.md) ("How `wikiwright.py outputs` reads a page"); values in comments on NuGet pages, in [references/nuget.md](nuget.md) ("How the pages show output").
+`outputs` must exit 0: every block a page presents as output, and every `//=>` value, must be in the saved output; tag output fences `text`, since pages with code blocks and no output it recognises fail (L-136 `zero-checked-passes`). A `note:` line names data blocks (`json`, `csv`...) it did not read as output: put `<!-- outputs: check -->` before each one that is (L-178 `unread-blocks-named`). Give it the oldest Node's output too; a block true on some Node lines only gets `<!-- outputs: node>=22 -->` before it. How it tells output from input, and its other markers (`skip`, `check`), are in [references/page-sets.md](page-sets.md) ("How `wikiwright.py outputs` reads a page"); values in comments on NuGet pages, in [references/nuget.md](nuget.md) ("How the pages show output").
 
 ## snippets
 
