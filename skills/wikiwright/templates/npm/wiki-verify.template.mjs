@@ -94,7 +94,9 @@ function run(file, args, {cwd = process.cwd(), env = {}, shell = false, input = 
 // A shell snippet as a page shows it (BASH=<Git Bash's bash.exe> on Windows), printing first the Node it ran on,
 // so an OLDEST_NODE rerun that picked up the system Node shows it (L-118).
 function shell(script, options = {}) {
-	return run(process.env.BASH || 'bash', ['-c', `echo "shell node: $(node --version)"; ${script}`], options);
+	// Not as an argument of -c: Git Bash makes one backslash of two there, so another command than the page's would run.
+	const SNIPPET = `echo "shell node: $(node --version)"; ${script}`;
+	return run(process.env.BASH || 'bash', ['-c', 'eval "$SNIPPET"'], {...options, env: {...options.env, SNIPPET}});
 }
 
 // ===== section: bin =====

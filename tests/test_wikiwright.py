@@ -1071,6 +1071,22 @@ class TemplateTests(unittest.TestCase):
         with open(os.path.join(TEMPLATES, name), encoding="utf-8") as fh:
             return fh.read()
 
+    def test_shell_hands_bash_the_snippet_with_all_its_backslashes(self):
+        # Git Bash makes one backslash of two in a command that it gets as an argument of -c.
+        bash = os.environ.get("BASH") or (os.path.join(os.environ.get("ProgramFiles", ""), "Git", "bin", "bash.exe") if os.name == "nt" else shutil.which("bash"))
+        if not shutil.which("node") or not bash or not os.path.isfile(bash):
+            self.skipTest("needs Node and bash")
+        text = self.read("wiki-verify.template.mjs").replace(chr(13), "")
+        parts = [text[text.index(head):text.index("\n}\n", text.index(head)) + 3] for head in ("function run(", "function shell(")]
+        snippet = "printf %s 'a" + chr(92) * 2 + "b'; echo \"$MORE\""
+        code = "import {spawn} from 'node:child_process';\n" + "".join(parts) + "console.log((await shell(process.env.S, {env: {MORE: 'kept'}})).stdout);\n"
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "t.mjs")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(code)
+            done = subprocess.run(["node", path], env=dict(os.environ, BASH=bash, S=snippet), capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("a" + chr(92) * 2 + "bkept", done.stdout, done.stderr)
+
     def test_oldest_node_runs_a_folder_holding_only_node(self):
         # L-118: Git Bash skips the npm node package's bin folder, which also holds a text file named `node`.
         text = self.read("wiki-verify.template.mjs")
