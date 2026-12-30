@@ -47,6 +47,8 @@ claude plugin marketplace add ./wikiwright
 claude plugin install wikiwright@wikiwright
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/wikiwright`.
+
 If you keep several local plugins in one marketplace, add an entry with `"source": "./wikiwright"` to that marketplace's `.claude-plugin/marketplace.json` and install `wikiwright@<that marketplace>`. Other agents: link or copy `skills/wikiwright` into their skills folder (`~/.claude/skills/`, `~/.agents/skills/`).
 
 New to this? Start with [Getting started](https://github.com/m4bwav/wikiwright/wiki/Getting-Started). The helper script needs [Python 3.9 or newer](https://github.com/m4bwav/wikiwright/wiki/Install-Python), [`git`](https://github.com/m4bwav/wikiwright/wiki/Install-Git), and the [GitHub CLI](https://github.com/m4bwav/wikiwright/wiki/Install-GitHub-CLI) (`gh`) logged in for the preflight:
