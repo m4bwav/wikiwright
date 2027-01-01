@@ -150,7 +150,41 @@ python "$W" snippets "$WIKI" notes/wiki-verify.py
 GATE_FILES = {"check-wiki.sh": GATE, "wiki/Home.md": "Widget 1.2.0.\n\n" + SORT_PAGE, "wiki/_Sidebar.md": SIDEBAR,
               "wiki/_Footer.md": FOOTER, "notes/wiki-verify.out.txt": SORT_OUT, "notes/wiki-verify.py": SORT_PROGRAM}
 
+WIDGET = """\
+import argparse
+p = argparse.ArgumentParser(prog="widget.py", description="Sort and count words.")
+s = p.add_subparsers(dest="cmd", required=True)
+a = s.add_parser("sort", help="print the words of a file in order")
+a.add_argument("file")
+a.add_argument("--reverse", action="store_true", help="last word first")
+b = s.add_parser("count", help="print how many words a file has")
+b.add_argument("file")
+p.parse_args()
+"""
+
+USAGE_WRONG = """\
+Two commands:
+
+```sh
+python widget.py sort words.txt --backwards
+python widget.py shuffle words.txt
+```
+"""
+
+USAGE_RIGHT = """\
+One command:
+
+```sh
+python widget.py sort words.txt --reverse
+```
+"""
+
+HOOK_HOME = """\
+See [Recipes](Recipes).
+"""
+
 W = "python skills/wikiwright/scripts/wikiwright.py"
+GIT = "git -C sample.wiki"
 
 CASES = [
     # ---- Home and Getting started
@@ -204,6 +238,29 @@ CASES = [
     ("snippets-missing", {"pages/Home.md": SORT_PAGE_CHANGED, "wiki-verify.py": SORT_PROGRAM}, [
         W + " snippets pages wiki-verify.py",
         "echo $?"]),
+    # ---- commands
+    ("commands", {"widget.py": WIDGET, "pages/Usage.md": USAGE_WRONG, "right.md": USAGE_RIGHT}, [
+        W + " commands pages -- python widget.py",
+        "echo $?",
+        "cp right.md pages/Usage.md",
+        W + " commands pages --write --version 2.4.0 -- python widget.py",
+        "echo $?",
+        W + " commands pages -- python widget.py",
+        "echo $?"]),
+    # ---- hook
+    ("hook", {"start.sh": "git init -q --bare remote.git && git init -q sample.wiki && "
+                          "git -C sample.wiki remote add origin ../remote.git\n",
+              "sample.wiki/Home.md": HOOK_HOME, "recipes.md": PARTIAL_RECIPES}, [
+        "sh start.sh",
+        W + " hook sample.wiki",
+        GIT + " add -A && " + GIT + " -c user.name=me -c user.email=me@example.com commit -q -m 'First page'",
+        GIT + " push -q origin HEAD:master",
+        "echo $?",
+        "cp recipes.md sample.wiki/Recipes.md",
+        GIT + " add -A && " + GIT + " -c user.name=me -c user.email=me@example.com commit -q -m 'Recipes'",
+        GIT + " push -q origin HEAD:master",
+        "echo $?",
+        W + " hook sample.wiki --remove"]),
     # ---- unbs
     ("unbs", {"pages/Regex.md": REGEX_PAGE}, [
         W + " unbs pages/Regex.md",
@@ -238,9 +295,9 @@ CASES = [
     ("preflight-not-a-repo", {}, [W + " preflight nowhere", "echo $?"]),
     # ---- releasecheck and cachecheck
     ("releasecheck", {}, [
-        W + " releasecheck 0.9.0",
+        W + " releasecheck 1.8.0",
         "echo $?",
-        W + " releasecheck 1.0.0"]),
+        W + " releasecheck 1.9.0"]),
     ("cachecheck", {}, [
         "mkdir cache && cp -r .claude-plugin skills cache/",
         "echo changed >> cache/skills/wikiwright/SKILL.md",
