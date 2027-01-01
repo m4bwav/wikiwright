@@ -4,6 +4,10 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270101-1 · 2027-01-01 · An update counts from the oldest version on any page; examples run without real credentials (unreleased)
+- because: L-179 `footer-proves-nothing`, L-180 `throwaway-home-keeps-the-token`
+- files: references/updating.md (Update mode), references/verify-examples.md (Rules for each case), LEARNINGS.md, directory/
+
 ### C-20261225-1 · 2026-12-25 · The npm template passes a page's shell snippet on without losing backslashes (unreleased)
 - because: Git Bash halves doubled backslashes in a command it gets as an argument (quirkwright 0.6.0, references/escapes.md), so on Windows a snippet such as `grep 'x\\y'` was checked as another command than the page shows
 - files: templates/npm/wiki-verify.template.mjs (`shell`), ../../tests/test_wikiwright.py, directory/

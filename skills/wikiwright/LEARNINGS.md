@@ -6,7 +6,23 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
-None but the two newest: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
+None but the six below: every other lesson has a home in the skill and stands in [LEARNINGS-ARCHIVE.md](LEARNINGS-ARCHIVE.md) with it (C-20261221-3).
+
+### L-180 · 2027-01-01 · A throwaway home folder does not hide the user's saved token (`throwaway-home-keeps-the-token`)
+- Trigger: a tool's `check` command was run for a wiki page with its home folder and HOME in a scratch folder. It took the real token from the user environment in the Windows registry and made read-only calls to the service. Nothing was changed and no output reached a page.
+- Hypothesis: isolating the home folder covers files only. A tool that falls back to the registry when the variable is empty finds the key also after the variable was removed.
+- Rule: read how the tool finds its key before running it. Remove the credential variables, and give a tool with such a fallback a dummy value.
+- Evidence: the tool's source (an empty variable leads to `winreg`); its test suite passed with a dummy value and a proxy that leads nowhere
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2027-01-01
+
+### L-179 · 2027-01-01 · A footer at the newest version says nothing about the pages (`footer-proves-nothing`)
+- Trigger: in an update of more than 50 wikis, several footers named the newest release while pages described older ones, one Home five minor releases back. Counts typed by hand ("89 commands") were wrong in most README files. Two tools were released again while their pages were being written.
+- Hypothesis: a footer is raised by a script or by the last small edit. Nothing ties it to the other pages, and `check --version` reads the footer.
+- Rule: count what a wiki owes from the oldest version any page names, compare hand-typed numbers with the tool, and fetch the tags again before publishing.
+- Evidence: this wiki's own Home, and the update of 2027-01-01
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2027-01-01
 
 ### L-178 · 2026-12-24 · `outputs` passed by data blocks in silence, so "0 missing" covered part of a page (`unread-blocks-named`)
 - Trigger: a page with five `json` output blocks read "1 outputs checked, 0 missing, 1 skipped". Three blocks stood after a sentence that did not introduce output in the words the reader knows. A script written on the spot compared them by hand.
