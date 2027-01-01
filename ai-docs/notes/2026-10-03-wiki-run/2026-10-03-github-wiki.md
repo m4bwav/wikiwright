@@ -74,6 +74,12 @@ Not tested: macOS and Linux, Copilot/Codex/Cursor loading the skill, `gh skill i
 
 Pages naming the version or commit: _Footer (0.9.0, a809eff, date), Home (last line), Commands (a809eff, v0.9.0; byte counts of scaffold output; registry transcripts), Versions-and-Upgrading (table, "current version"), Getting-Started (0.9.0 in transcripts, Claude Code 2.1.281, gh 2.100.0, v0.9.0 ref), Development (94 tests, 22 Node tests, next due 2026-10-12, T-20261001-1), How-The-Skill-Works ("as SKILL.md lays it out in 0.9.0", twelve wikis).
 
+Update for v1.8.0 (2027-01-01): every case was run again on a clone at tag v1.8.0 (Windows 11, Python 3.14.6); output in
+[2027-01-01-wiki-verify.out.txt](2027-01-01-wiki-verify.out.txt). The verifier gained the cases `commands` and `hook`,
+and `releasecheck` now asks for 1.8.0 and 1.9.0. Found stale: Home named 1.3.0 as the current version and eleven
+subcommands (thirteen), Commands still showed the usage line, `releasecheck` and `scaffold` output of 0.9.0 and had no
+section for `hook`. Run the verifier at every release, also when only the version table needs a new row.
+
 ## Gotchas
 
 - Bash heredocs turned `\\` into `\` in a Python one-liner again; use script files.
